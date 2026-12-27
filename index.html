@@ -6,6 +6,15 @@
 <title>Alemán en voz alta</title>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Alemán">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
 /* layout: one reading column, two views (sounds, phrases), big tap targets */
 :root{--bg:#f4f6f8;--card:#fff;--ink:#17212b;--soft:#566473;--line:#d8dee6;--accent:#1f4fd1;--hi:#ffe36b;--hi-ink:#17212b;--ok:#176b3a;
@@ -1163,6 +1172,11 @@ const showPr=on=>{document.body.classList.toggle('nopr',!on);$('showpr').setAttr
 let prOn=store.get('pr',true);showPr(prOn);
 $('showpr').onclick=()=>{prOn=!prOn;store.set('pr',prOn);showPr(prOn)};
 toggles();renderPhrases();renderWords();view();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
 </script>
 </body>
 </html>
