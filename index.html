@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alemán en voz alta</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Alemán">
+<style>
+/* layout: one reading column, two views (sounds, phrases), big tap targets */
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17212b;--soft:#566473;--line:#d8dee6;--accent:#1f4fd1;--hi:#ffe36b;--hi-ink:#17212b;--ok:#176b3a;
+--display:system-ui,sans-serif;--body:system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10161d;--card:#19222c;--ink:#e8edf3;--soft:#9fadbd;--line:#2d3a48;--accent:#8fb0ff;--hi:#f2d24b;--ok:#6fd79a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10161d;--card:#19222c;--ink:#e8edf3;--soft:#9fadbd;--line:#2d3a48;--accent:#8fb0ff;--hi:#f2d24b;--ok:#6fd79a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--body)}
+main{max-width:640px;margin:0 auto;padding:24px 16px 64px}
+h1{font:700 34px/1.1 var(--display);margin:0 0 6px}
+h2{font:700 22px/1.2 var(--display);margin:0 0 6px;text-wrap:balance}
+h3{font:700 22px/1.2 var(--display);margin:32px 0 10px}
+p{margin:0 0 10px}
+.soft{color:var(--soft);font-size:16px}
+nav{display:grid;grid-template-columns:repeat(3,auto);gap:8px;margin:18px 0}
+nav button{padding:8px 6px;font-size:17px}
+.der b{color:#2563c9}.die b{color:#c22f4e}.das b{color:#1e7d46}
+@media (prefers-color-scheme:dark){.der b{color:#8fb0ff}.die b{color:#ff93a8}.das b{color:#6fd79a}}
+.pr{display:block;font-size:16px;font-style:normal;color:var(--accent)}
+.nopr .pr{display:none}
+.hide .phrase:not(.shown) .pr{filter:blur(7px);user-select:none}
+.say em{display:block;font-size:16px;margin-top:4px}
+summary.g{font-size:19px;min-height:44px;padding:8px 0}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:48px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.word{font-size:21px;text-align:left}
+.word small{display:block;font-size:14px;color:var(--soft)}
+mark{background:var(--hi);color:var(--hi-ink);border-radius:3px;padding:0 1px}
+.playing{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;color:var(--accent);font-weight:700;min-height:32px}
+input{font:inherit;width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+.ok{color:var(--ok);font-weight:700}
+.phrase{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
+.phrase .say{flex:1;min-width:0;text-align:left}
+.say b{display:block;font-size:21px}
+.say span{color:var(--soft);font-size:16px}
+.star{width:52px;font-size:22px;padding:0}
+.hide .phrase:not(.shown) .say b,.hide .phrase:not(.shown) .say em{filter:blur(7px);user-select:none}
+#aviso{display:none;border:2px solid var(--accent)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Alemán en voz alta</h1>
+<p class="soft">Toca una palabra o una frase para oírla. Después dila tú, en voz alta.</p>
+<nav>
+<button id="tab-son" type="button">Pronunciación</button>
+<button id="tab-fra" type="button">Frases</button>
+<button id="tab-pal" type="button">Palabras</button>
+</nav>
+<div class="bar"><button id="slow" type="button" aria-pressed="false">🐢 Despacio</button><button id="showpr" type="button" aria-pressed="true">Ver pronunciación</button></div>
+<details style="margin:0 0 16px;border:0;padding:0"><summary>Cómo leer la pronunciación</summary>
+<div class="card" style="margin-top:8px"><p>Las letras <span style="color:var(--accent)">en azul</span> se leen como en español, con estas excepciones. El acento marca dónde va la fuerza y la vocal doble se alarga.</p>
+<p><b>h</b> soplo suave · <b>j</b> jota fuerte (ach) · <b>hj</b> jota suave (ich) · <b>sh</b> como en inglés · <b>ts</b> como en «pizza» · <b>v</b> dientes sobre el labio · <b>ö</b> «e» con labios redondos · <b>ü</b> «i» con labios redondos · <b>r</b> suave, casi muda al final</p>
+<p class="soft">Es una ayuda aproximada. Lo que manda es el audio.</p></div></details>
+<div class="card" id="aviso" role="status">No se pudo reproducir el audio. Comprueba la conexión y abre esta página en Safari o Chrome.</div>
+
+<section id="son">
+<div class="card">
+<h2>10 minutos al día</h2>
+<p>Elige <b>un solo sonido</b>. Escucha cada palabra y repítela cinco veces. Grábate con la grabadora del teléfono y compara. Cambia de sonido cuando ya te salga sin pensar.</p>
+<p class="soft">Para comprobarte: añade el teclado alemán en tu teléfono, toca la casilla de prueba y dicta con el micrófono del teclado. Si escribe la palabra, se te entiende. Con palabras sueltas el dictado a veces falla, así que inténtalo dos o tres veces.</p>
+</div>
+<div id="sounds"></div>
+</section>
+
+<section id="fra" hidden>
+<p class="soft">Marca con ☆ las que usan de verdad. Empiecen con tres por semana y díganlas en el momento en que toca.</p>
+<div class="bar">
+<button id="lang" type="button">Significado: español</button>
+<button id="hide" type="button" aria-pressed="false">Tapar el alemán</button>
+<button id="mine" type="button" aria-pressed="false">Solo ★</button>
+</div>
+<div id="phrases"></div>
+</section>
+
+<section id="pal" hidden>
+<p class="soft">Las palabras de la lista A1 del Goethe-Institut. Los ejemplos y las traducciones son nuestros. <b style="font-weight:700">Azul</b> = der, rojo = die, verde = das.</p>
+<input id="q" type="search" placeholder="Buscar en alemán, español o inglés" aria-label="Buscar palabra">
+<div class="bar" style="margin-top:12px">
+<button id="lang2" type="button">Significado: español</button>
+<button id="hide2" type="button" aria-pressed="false">Tapar el alemán</button>
+<button id="mine2" type="button" aria-pressed="false">Solo ★</button>
+<button id="ten" type="button" aria-pressed="false">10 al azar</button>
+</div>
+<div id="words"></div>
+</section>
+<p class="soft">Audio: voz sintética Thorsten-Voice (CC0).</p>
+</main>
+<script>
+// [letters in brackets are highlighted]
+const SOUNDS=[
+["J y G","La <b>j</b> alemana suena como la <b>y</b> de «yo» suave, o como una i. La <b>g</b> es siempre como en «gato», nunca como en «gente».",[["[j]a","sí"],["[J]ahr","año"],["[j]etzt","ahora"],["[g]ehen","ir"],["[g]ern","con gusto"]]],
+["Z","Suena <b>ts</b>, como las zz de «pizza».",[["[Z]eit","tiempo"],["[z]ehn","diez"],["[Z]ug","tren"],["[Z]immer","habitación"],["be[z]ahlen","pagar"]]],
+["H","Al principio se oye: un soplo suave, como al empañar un vidrio. No es muda como en español, ni tan fuerte como la jota. Después de una vocal no suena, solo la alarga.",[["[H]aus","casa"],["[h]aben","tener"],["[h]eute","hoy"],["se[h]r","muy"],["ge[h]en","ir"]]],
+["W y V","<b>W</b> es como la v del inglés: los dientes de arriba tocan el labio de abajo. No es una b. La <b>V</b> casi siempre suena como f. Prueba la pareja <i>wir / vier</i>.",[["[w]ir","nosotros"],["[v]ier","cuatro"],["[W]asser","agua"],["[V]ater","padre"],["[W]ein","vino"],["[B]ein","pierna"]]],
+["EI, IE, EU","<b>ei</b> suena «ai». <b>ie</b> es una i larga. <b>eu</b> y <b>äu</b> suenan «oi».",[["n[ei]n","no"],["W[ei]n","vino"],["W[ie]n","Viena"],["h[eu]te","hoy"],["H[äu]ser","casas"]]],
+["Ü","Di «iii» y, sin mover la lengua, pon los labios redondos como para silbar.",[["f[ü]r","para"],["[ü]ber","sobre"],["Tsch[ü]ss","chao"],["Br[u]der","hermano"],["Br[ü]der","hermanos"],["m[ü]de","cansado"]]],
+["Ö","Di «eee» y, sin mover la lengua, redondea los labios como para una o.",[["sch[o]n","ya"],["sch[ö]n","bonito"],["h[ö]ren","oír"],["m[ö]chte","quisiera"],["zw[ö]lf","doce"]]],
+["CH suave","Después de i, e, ä, ö, ü o de consonante: pon la lengua como para decir i y deja salir aire. Se parece a la jota chilena de «gente». No es «sh».",[["i[ch]","yo"],["ni[ch]t","no"],["Mil[ch]","leche"],["Kir[ch]e","iglesia"],["Kir[sch]e","cereza"]]],
+["CH fuerte","Después de a, o, u: casi como la jota española, en la garganta.",[["au[ch]","también"],["Bu[ch]","libro"],["Na[ch]t","noche"],["ma[ch]en","hacer"],["Ku[ch]en","pastel"]]],
+["SCH, ST, SP","<b>sch</b> suena «sh». Al principio de palabra, <b>st</b> es «sht» y <b>sp</b> es «shp». No pongas una e delante: nada de «eshprechen».",[["[Sch]ule","escuela"],["[St]adt","ciudad"],["[St]raße","calle"],["[sp]rechen","hablar"],["[sp]ät","tarde"]]],
+["Vocales largas y cortas","En alemán la duración cambia el significado. Alarga las largas de verdad y corta en seco las cortas.",[["St[aa]t","Estado"],["St[a]dt","ciudad"],["M[ie]te","alquiler"],["M[i]tte","centro"],["[O]fen","horno"],["[o]ffen","abierto"]]],
+["R al final","Al final de sílaba la r casi desaparece y suena como una «a» débil. Al principio se hace en la garganta, pero tu r española se entiende bien.",[["Mutt[er]","madre"],["Vat[er]","padre"],["hie[r]","aquí"],["Uh[r]","reloj"],["[r]ot","rojo"]]],
+["B, D, G al final","Al final de palabra suenan <b>p, t, k</b>. Pronuncia esa consonante, sin comértela.",[["Ta[g]","día"],["un[d]","y"],["Gel[d]","dinero"],["hal[b]","medio"],["Aben[d]","tarde, noche"]]]
+];
+const PHRASES=[["Reacciones rápidas",[
+["Alles klar.", "Entendido.", "Got it."],
+["Genau.", "Exacto.", "Exactly."],
+["Echt?", "¿En serio?", "Really?"],
+["Keine Ahnung.", "Ni idea.", "No idea."],
+["Kein Problem.", "No hay problema.", "No problem."],
+["Warte mal.", "Espera un momento.", "Hang on."],
+["Schau mal!", "¡Mira!", "Look!"],
+["Ja, gern.", "Sí, con gusto.", "Yes, I'd love to."],
+["Nein, danke.", "No, gracias.", "No, thanks."],
+["Vielleicht.", "Quizás.", "Maybe."],
+["Natürlich!", "¡Por supuesto!", "Of course!"],
+["Das stimmt.", "Es cierto.", "That's true."],
+["Schade!", "¡Qué pena!", "What a shame!"],
+["Super!", "¡Genial!", "Great!"],
+["Wie schön!", "¡Qué lindo!", "How lovely!"],
+["Oh je!", "¡Uy!", "Oh dear!"],
+["Na und?", "¿Y qué?", "So what?"],
+["Ist schon gut.", "No pasa nada.", "It's all right."],
+["Mal sehen.", "Ya veremos.", "We'll see."],
+["Von mir aus.", "Por mí, está bien.", "Fine by me."],
+["Stimmt's?", "¿Verdad?", "Right?"]]],
+["Por la mañana y por la noche",[
+["Guten Morgen! Hast du gut geschlafen?", "¡Buenos días! ¿Dormiste bien?", "Good morning! Did you sleep well?"],
+["Möchtest du einen Kaffee?", "¿Quieres un café?", "Would you like a coffee?"],
+["Ich bin noch müde.", "Todavía tengo sueño.", "I'm still tired."],
+["Wie war dein Tag?", "¿Cómo te fue hoy?", "How was your day?"],
+["Ich gehe ins Bett.", "Me voy a la cama.", "I'm going to bed."],
+["Gute Nacht, schlaf gut!", "Buenas noches, que duermas bien.", "Good night, sleep well!"],
+["Aufstehen, es ist schon spät!", "¡Levántate, que ya es tarde!", "Get up, it's late!"],
+["Noch fünf Minuten.", "Cinco minutitos más.", "Five more minutes."],
+["Ich gehe duschen.", "Me voy a duchar.", "I'm going to shower."],
+["Wann musst du los?", "¿A qué hora tienes que salir?", "When do you have to leave?"],
+["Hast du den Wecker gestellt?", "¿Pusiste el despertador?", "Did you set the alarm?"],
+["Ich habe schlecht geschlafen.", "Dormí mal.", "I slept badly."],
+["Träum was Schönes.", "Que sueñes con los angelitos.", "Sweet dreams."],
+["Machst du das Licht aus?", "¿Apagas la luz?", "Will you turn off the light?"],
+["Was hast du heute vor?", "¿Qué planes tienes hoy?", "What are you up to today?"],
+["Hab einen schönen Tag!", "¡Que tengas un lindo día!", "Have a nice day!"],
+["Bis heute Abend.", "Hasta la noche.", "See you tonight."]]],
+["Comida",[
+["Hast du Hunger?", "¿Tienes hambre?", "Are you hungry?"],
+["Was essen wir heute?", "¿Qué comemos hoy?", "What are we eating today?"],
+["Das Essen ist fertig!", "¡La comida está lista!", "Dinner's ready!"],
+["Das schmeckt sehr gut.", "Está muy rico.", "This tastes really good."],
+["Ich bin satt.", "Ya estoy lleno.", "I'm full."],
+["Kannst du mir das Salz geben?", "¿Me pasas la sal?", "Can you pass me the salt?"],
+["Möchtest du noch etwas?", "¿Quieres un poco más?", "Would you like some more?"],
+["Nein danke, das reicht.", "No gracias, así está bien.", "No thanks, that's enough."],
+["Kochst du oder koche ich?", "¿Cocinas tú o cocino yo?", "Are you cooking or am I?"],
+["Deck bitte den Tisch.", "Pon la mesa, por favor.", "Please set the table."],
+["Was möchtest du trinken?", "¿Qué quieres tomar?", "What would you like to drink?"],
+["Der Kaffee ist fertig.", "El café está listo.", "The coffee's ready."],
+["Vorsicht, das ist heiß!", "¡Cuidado, está caliente!", "Careful, it's hot!"],
+["Da fehlt noch Salz.", "Le falta sal.", "It needs salt."],
+["Wir haben keine Milch mehr.", "No queda leche.", "We're out of milk."],
+["Ich habe Durst.", "Tengo sed.", "I'm thirsty."],
+["Sollen wir etwas bestellen?", "¿Pedimos algo?", "Shall we order something?"],
+["Lass es dir schmecken!", "¡Que te aproveche!", "Enjoy your meal!"],
+["Prost!", "¡Salud!", "Cheers!"],
+["Ist noch Kaffee da?", "¿Queda café?", "Is there any coffee left?"],
+["Ich habe keinen Hunger.", "No tengo hambre.", "I'm not hungry."],
+["Probier mal!", "¡Prueba!", "Try it!"],
+["Ich spüle ab.", "Yo lavo los platos.", "I'll do the dishes."]]],
+["En casa",[
+["Kannst du mir helfen?", "¿Me ayudas?", "Can you help me?"],
+["Wo ist mein Handy?", "¿Dónde está mi celular?", "Where's my phone?"],
+["Ich komme gleich.", "Ya voy.", "I'm coming."],
+["Einen Moment, bitte.", "Un momento, por favor.", "One moment, please."],
+["Kannst du die Tür zumachen?", "¿Puedes cerrar la puerta?", "Can you close the door?"],
+["Ich habe es vergessen.", "Se me olvidó.", "I forgot."],
+["Kannst du den Müll rausbringen?", "¿Puedes sacar la basura?", "Can you take out the trash?"],
+["Wer ist dran mit Abwaschen?", "¿A quién le toca lavar los platos?", "Whose turn is it to do the dishes?"],
+["Hast du den Schlüssel?", "¿Tienes la llave?", "Do you have the key?"],
+["Wo sind meine Schuhe?", "¿Dónde están mis zapatos?", "Where are my shoes?"],
+["Ich räume auf.", "Estoy ordenando.", "I'm tidying up."],
+["Die Wäsche ist fertig.", "La ropa ya está lavada.", "The laundry's done."],
+["Kannst du staubsaugen?", "¿Puedes pasar la aspiradora?", "Can you vacuum?"],
+["Mach bitte das Fenster zu.", "Cierra la ventana, por favor.", "Please close the window."],
+["Hast du die Tür abgeschlossen?", "¿Cerraste la puerta con llave?", "Did you lock the door?"],
+["Es klingelt.", "Están tocando el timbre.", "The doorbell's ringing."],
+["Ich bin im Bad.", "Estoy en el baño.", "I'm in the bathroom."],
+["Leg es auf den Tisch.", "Déjalo en la mesa.", "Put it on the table."],
+["Der Akku ist leer.", "Se acabó la batería.", "The battery's dead."],
+["Das Internet geht nicht.", "No funciona el internet.", "The internet isn't working."],
+["Was suchst du?", "¿Qué buscas?", "What are you looking for?"],
+["Wo ist die Fernbedienung?", "¿Dónde está el control remoto?", "Where's the remote?"],
+["Kannst du leiser machen?", "¿Puedes bajar el volumen?", "Can you turn it down?"],
+["Ich muss noch arbeiten.", "Todavía tengo que trabajar.", "I still have to work."],
+["Hast du die Pflanzen gegossen?", "¿Regaste las plantas?", "Did you water the plants?"]]],
+["Salir y planes",[
+["Bist du fertig?", "¿Ya estás listo?", "Are you ready?"],
+["Los geht's!", "¡Vámonos!", "Let's go!"],
+["Ich bin unterwegs.", "Voy en camino.", "I'm on my way."],
+["Brauchen wir noch etwas?", "¿Nos hace falta algo?", "Do we need anything else?"],
+["Was machen wir am Wochenende?", "¿Qué hacemos el fin de semana?", "What are we doing this weekend?"],
+["Wie spät ist es?", "¿Qué hora es?", "What time is it?"],
+["Soll ich etwas einkaufen?", "¿Compro algo?", "Should I pick something up?"],
+["Schreib mir, wenn du da bist.", "Escríbeme cuando llegues.", "Text me when you get there."],
+["Wohin gehst du?", "¿Adónde vas?", "Where are you going?"],
+["Wann kommst du zurück?", "¿Cuándo vuelves?", "When will you be back?"],
+["Ich bin gleich zurück.", "Vuelvo enseguida.", "I'll be right back."],
+["Beeil dich!", "¡Apúrate!", "Hurry up!"],
+["Wir sind spät dran.", "Vamos atrasados.", "We're running late."],
+["Hast du Lust spazieren zu gehen?", "¿Te dan ganas de salir a caminar?", "Do you feel like a walk?"],
+["Was möchtest du heute machen?", "¿Qué quieres hacer hoy?", "What do you want to do today?"],
+["Das klingt gut.", "Suena bien.", "That sounds good."],
+["Lieber morgen.", "Mejor mañana.", "Rather tomorrow."],
+["Nimm eine Jacke mit.", "Lleva una chaqueta.", "Take a jacket."],
+["Es regnet schon wieder.", "Está lloviendo otra vez.", "It's raining again."],
+["Fährst du oder ich?", "¿Manejas tú o yo?", "Are you driving or am I?"],
+["Wann treffen wir uns?", "¿A qué hora nos juntamos?", "When are we meeting?"],
+["Hast du alles?", "¿Tienes todo?", "Have you got everything?"],
+["Ich habe keine Lust.", "No tengo ganas.", "I don't feel like it."]]],
+["Entre nosotros",[
+["Ich liebe dich.", "Te amo.", "I love you."],
+["Du fehlst mir.", "Te extraño.", "I miss you."],
+["Alles gut?", "¿Todo bien?", "Everything okay?"],
+["Es tut mir leid.", "Lo siento.", "I'm sorry."],
+["Danke, das ist lieb von dir.", "Gracias, qué lindo de tu parte.", "Thanks, that's sweet of you."],
+["Viel Spaß!", "¡Que te diviertas!", "Have fun!"],
+["Wie geht's dir?", "¿Cómo estás?", "How are you?"],
+["Mir ist kalt.", "Tengo frío.", "I'm cold."],
+["Pass auf dich auf.", "Cuídate.", "Take care of yourself."],
+["Du bist süß.", "Eres un amor.", "You're sweet."],
+["Komm her.", "Ven aquí.", "Come here."],
+["Gib mir einen Kuss.", "Dame un beso.", "Give me a kiss."],
+["Du siehst toll aus.", "Te ves genial.", "You look great."],
+["Ich bin so froh, dass du da bist.", "Qué bueno que estés aquí.", "I'm so glad you're here."],
+["Ich bin stolz auf dich.", "Estoy orgulloso de ti.", "I'm proud of you."],
+["Du hast recht.", "Tienes razón.", "You're right."],
+["Sei mir nicht böse.", "No te enojes conmigo.", "Don't be mad at me."],
+["Ich habe das nicht so gemeint.", "No lo dije en ese sentido.", "I didn't mean it like that."],
+["Ich hab dich lieb.", "Te quiero.", "I love you (affectionate)."],
+["Ich denke an dich.", "Pienso en ti.", "I'm thinking of you."],
+["Wie kann ich dir helfen?", "¿Cómo te puedo ayudar?", "How can I help you?"],
+["Erzähl mal!", "¡Cuéntame!", "Tell me!"]]],
+["Cómo me siento",[
+["Mir ist warm.", "Tengo calor.", "I'm warm."],
+["Ich bin gestresst.", "Estoy estresado.", "I'm stressed."],
+["Ich brauche eine Pause.", "Necesito un descanso.", "I need a break."],
+["Mir geht es nicht gut.", "No me siento bien.", "I don't feel well."],
+["Ich habe Kopfschmerzen.", "Me duele la cabeza.", "I have a headache."],
+["Mein Bauch tut weh.", "Me duele la barriga.", "My stomach hurts."],
+["Gute Besserung!", "¡Que te mejores!", "Get well soon!"],
+["Brauchst du eine Tablette?", "¿Necesitas una pastilla?", "Do you need a pill?"],
+["Ruh dich aus.", "Descansa.", "Get some rest."],
+["Ich freue mich!", "¡Qué alegría!", "I'm so happy!"],
+["Das nervt.", "Qué fastidio.", "That's annoying."],
+["Mir ist langweilig.", "Estoy aburrido.", "I'm bored."],
+["Ich bin erschöpft.", "Estoy agotado.", "I'm exhausted."],
+["Ich habe gute Laune.", "Estoy de buen humor.", "I'm in a good mood."]]],
+["Compras",[
+["Brauchen wir Brot?", "¿Necesitamos pan?", "Do we need bread?"],
+["Was kostet das?", "¿Cuánto cuesta esto?", "How much is this?"],
+["Das ist zu teuer.", "Está muy caro.", "That's too expensive."],
+["Kann ich mit Karte zahlen?", "¿Puedo pagar con tarjeta?", "Can I pay by card?"],
+["Haben Sie eine Tüte?", "¿Tiene una bolsa?", "Do you have a bag?"],
+["Ich schaue nur, danke.", "Solo estoy mirando, gracias.", "Just looking, thanks."],
+["Wo finde ich die Eier?", "¿Dónde están los huevos?", "Where are the eggs?"],
+["Das war's, danke.", "Eso es todo, gracias.", "That's all, thanks."],
+["Ich gehe einkaufen.", "Voy a comprar.", "I'm going shopping."],
+["Steht das auf der Liste?", "¿Está en la lista?", "Is that on the list?"]]],
+["Familia y visitas",[
+["Schön, dass ihr da seid!", "¡Qué bueno que hayan venido!", "Great that you're here!"],
+["Kommt rein!", "¡Pasen!", "Come in!"],
+["Fühlt euch wie zu Hause.", "Siéntanse como en su casa.", "Make yourselves at home."],
+["Wie geht es deinen Eltern?", "¿Cómo están tus papás?", "How are your parents?"],
+["Schöne Grüße an alle.", "Saludos a todos.", "Say hi to everyone."],
+["Alles Gute zum Geburtstag!", "¡Feliz cumpleaños!", "Happy birthday!"],
+["Frohe Weihnachten!", "¡Feliz Navidad!", "Merry Christmas!"],
+["Guten Rutsch ins neue Jahr!", "¡Feliz entrada de año!", "Happy New Year (before midnight)!"],
+["Vielen Dank für alles.", "Muchas gracias por todo.", "Thanks for everything."],
+["Kommt gut nach Hause!", "¡Que lleguen bien!", "Get home safe!"],
+["Möchtet ihr etwas trinken?", "¿Quieren algo para tomar?", "Would you like something to drink?"],
+["Bleibt doch noch!", "¡Quédense un rato más!", "Do stay a bit longer!"],
+["Wir haben euch vermisst.", "Los echamos de menos.", "We missed you."]]],
+["Teléfono y mensajes",[
+["Ruf mich an.", "Llámame.", "Call me."],
+["Ich rufe dich später an.", "Te llamo más tarde.", "I'll call you later."],
+["Ich kann gerade nicht.", "Ahora no puedo.", "I can't right now."],
+["Ich höre dich schlecht.", "Te escucho mal.", "I can barely hear you."],
+["Schick mir ein Foto.", "Mándame una foto.", "Send me a photo."],
+["Wo bist du?", "¿Dónde estás?", "Where are you?"],
+["Ich bin schon da.", "Ya llegué.", "I'm already here."],
+["Es dauert noch zehn Minuten.", "Me demoro diez minutos más.", "Ten more minutes."],
+["Bist du noch da?", "¿Sigues ahí?", "Are you still there?"],
+["Melde dich!", "¡Avísame!", "Get in touch!"]]],
+["En la calle",[
+["Entschuldigung, wo ist die Toilette?", "Disculpe, ¿dónde está el baño?", "Excuse me, where's the toilet?"],
+["Wo ist der Bahnhof?", "¿Dónde está la estación?", "Where's the station?"],
+["Ist hier noch frei?", "¿Está libre este asiento?", "Is this seat free?"],
+["Wann kommt der Bus?", "¿A qué hora llega el bus?", "When does the bus come?"],
+["Wir steigen hier aus.", "Nos bajamos aquí.", "We get off here."],
+["Die Rechnung, bitte.", "La cuenta, por favor.", "The bill, please."],
+["Ich hätte gern einen Kaffee.", "Quisiera un café.", "I'd like a coffee."],
+["Können Sie mir helfen?", "¿Me puede ayudar?", "Can you help me?"],
+["Entschuldigung!", "¡Disculpe!", "Excuse me!"],
+["Kein Stress.", "Sin apuro.", "No stress."],
+["Wie komme ich zum Zentrum?", "¿Cómo llego al centro?", "How do I get to the centre?"]]],
+["Cuando no entiendo",[
+["Wie bitte?", "¿Cómo?", "Pardon?"],
+["Noch einmal, bitte.", "Otra vez, por favor.", "Once more, please."],
+["Langsamer, bitte.", "Más despacio, por favor.", "Slower, please."],
+["Was bedeutet das?", "¿Qué significa eso?", "What does that mean?"],
+["Wie sagt man das auf Deutsch?", "¿Cómo se dice eso en alemán?", "How do you say that in German?"],
+["Ich verstehe nicht.", "No entiendo.", "I don't understand."],
+["Was hast du gesagt?", "¿Qué dijiste?", "What did you say?"],
+["Kannst du das wiederholen?", "¿Puedes repetirlo?", "Can you repeat that?"],
+["Wie heißt das?", "¿Cómo se llama esto?", "What's this called?"],
+["Ist das richtig?", "¿Está bien dicho?", "Is that right?"],
+["Ich lerne noch.", "Todavía estoy aprendiendo.", "I'm still learning."],
+["Sprich bitte Deutsch mit mir.", "Háblame en alemán, por favor.", "Please speak German with me."]]]];
+const WORDS=[
+["aber", "", "pero", "but", "Klein, aber schön."],
+["abfahren", "", "salir (un vehículo)", "to depart", "Wir fahren um acht ab."],
+["die Abfahrt", "Abfahrten", "la salida", "departure", "Die Abfahrt ist um neun."],
+["abgeben", "", "entregar", "to hand in", "Ich gebe den Schlüssel ab."],
+["abholen", "", "recoger", "to pick up", "Ich hole dich ab."],
+["der Absender", "Absender", "el remitente", "sender", "Wer ist der Absender?"],
+["Achtung", "", "cuidado, atención", "watch out", "Achtung, die Stufe!"],
+["die Adresse", "Adressen", "la dirección", "address", "Wie ist deine Adresse?"],
+["alle", "", "todos", "all, everyone", "Sind alle da?"],
+["allein", "", "solo", "alone", "Ich bin heute allein."],
+["also", "", "entonces, o sea", "so, well", "Also, los geht's!"],
+["alt", "", "viejo", "old", "Wie alt bist du?"],
+["das Alter", "", "la edad", "age", "Alter ist nur eine Zahl."],
+["an", "", "en, junto a", "at, on", "Wir treffen uns am Bahnhof."],
+["anbieten", "", "ofrecer", "to offer", "Was darf ich dir anbieten?"],
+["das Angebot", "Angebote", "la oferta", "offer", "Der Käse ist im Angebot."],
+["ander-", "", "otro", "other", "Ich nehme die andere Tasse."],
+["anfangen", "", "empezar", "to begin", "Der Film fängt an."],
+["der Anfang", "Anfänge", "el comienzo", "beginning", "Am Anfang ist alles neu."],
+["anklicken", "", "hacer clic en", "to click on", "Klick den Link an."],
+["ankommen", "", "llegar", "to arrive", "Wann kommst du an?"],
+["die Ankunft", "Ankünfte", "la llegada", "arrival", "Die Ankunft ist um zwei."],
+["ankreuzen", "", "marcar con una cruz", "to tick", "Bitte kreuzen Sie „ja“ an."],
+["anmachen", "", "encender", "to switch on", "Mach bitte das Licht an."],
+["sich anmelden", "", "inscribirse", "to register", "Ich melde mich zum Kurs an."],
+["die Anmeldung", "Anmeldungen", "la inscripción", "registration", "Die Anmeldung ist online."],
+["die Anrede", "Anreden", "el tratamiento (Sr., Sra.)", "form of address", "Die Anrede ist „Frau“."],
+["anrufen", "", "llamar por teléfono", "to call", "Ich rufe dich morgen an."],
+["der Anruf", "Anrufe", "la llamada", "phone call", "Danke für deinen Anruf."],
+["der Anrufbeantworter", "Anrufbeantworter", "el contestador", "answering machine", "Sprich auf den Anrufbeantworter."],
+["die Ansage", "Ansagen", "el aviso, anuncio", "announcement", "Hast du die Ansage gehört?"],
+["der Anschluss", "Anschlüsse", "la conexión", "connection", "Der Zug hat Anschluss nach Köln."],
+["an sein", "", "estar encendido", "to be on", "Der Herd ist noch an."],
+["antworten", "", "responder", "to answer", "Antworte mir bitte."],
+["die Antwort", "Antworten", "la respuesta", "answer", "Die Antwort ist nein."],
+["die Anzeige", "Anzeigen", "el anuncio", "advertisement", "Ich lese die Anzeige."],
+["sich anziehen", "", "vestirse", "to get dressed", "Zieh dich warm an."],
+["das Apartment", "Apartments", "el apartamento", "apartment", "Das Apartment ist klein."],
+["der Apfel", "Äpfel", "la manzana", "apple", "Der Apfel ist süß."],
+["der Appetit", "", "el apetito", "appetite", "Guten Appetit!"],
+["arbeiten", "", "trabajar", "to work", "Ich arbeite heute zu Hause."],
+["die Arbeit", "Arbeiten", "el trabajo", "work", "Ich gehe zur Arbeit."],
+["arbeitslos", "", "desempleado", "unemployed", "Er ist arbeitslos."],
+["der Arbeitsplatz", "Arbeitsplätze", "el puesto de trabajo", "workplace", "Mein Arbeitsplatz ist schön."],
+["der Arm", "Arme", "el brazo", "arm", "Mein Arm tut weh."],
+["der Arzt", "Ärzte", "el médico", "doctor", "Du musst zum Arzt."],
+["auch", "", "también", "also, too", "Ich auch!"],
+["auf", "", "sobre, en", "on", "Das Buch liegt auf dem Tisch."],
+["die Aufgabe", "Aufgaben", "la tarea", "task", "Die Aufgabe ist leicht."],
+["aufhören", "", "dejar de, parar", "to stop", "Hör auf damit!"],
+["auf sein", "", "estar abierto", "to be open", "Ist der Laden noch auf?"],
+["aufstehen", "", "levantarse", "to get up", "Ich stehe um sieben auf."],
+["der Aufzug", "Aufzüge", "el ascensor", "elevator", "Der Aufzug ist kaputt."],
+["das Auge", "Augen", "el ojo", "eye", "Du hast schöne Augen."],
+["aus", "", "de (origen)", "from, out of", "Ich komme aus Chile."],
+["der Ausflug", "Ausflüge", "la excursión", "outing", "Wir machen einen Ausflug."],
+["ausfüllen", "", "rellenar", "to fill in", "Füll das Formular aus."],
+["der Ausgang", "Ausgänge", "la salida (puerta)", "exit", "Wo ist der Ausgang?"],
+["die Auskunft", "Auskünfte", "la información", "information", "Ich brauche eine Auskunft."],
+["das Ausland", "", "el extranjero", "abroad", "Er lebt im Ausland."],
+["der Ausländer", "Ausländer", "el extranjero (persona)", "foreigner", "In Berlin leben viele Ausländer."],
+["ausländisch", "", "extranjero", "foreign", "Er hat einen ausländischen Pass."],
+["ausmachen", "", "apagar", "to switch off", "Mach bitte den Fernseher aus."],
+["die Aussage", "Aussagen", "la afirmación", "statement", "Die Aussage ist richtig."],
+["aussehen", "", "verse, parecer", "to look", "Du siehst gut aus."],
+["aus sein", "", "estar apagado, terminado", "to be off, over", "Die Schule ist aus."],
+["aussteigen", "", "bajarse", "to get off", "Wir steigen hier aus."],
+["der Ausweis", "Ausweise", "la cédula, identificación", "ID card", "Hast du deinen Ausweis?"],
+["sich ausziehen", "", "desvestirse", "to get undressed", "Die Kinder ziehen sich aus."],
+["das Auto", "Autos", "el auto", "car", "Das Auto ist neu."],
+["die Autobahn", "Autobahnen", "la autopista", "motorway", "Auf der Autobahn ist Stau."],
+["der Automat", "Automaten", "la máquina expendedora", "vending machine", "Der Automat ist kaputt."],
+["automatisch", "", "automático", "automatic", "Die Tür geht automatisch auf."],
+["das Baby", "Babys", "el bebé", "baby", "Das Baby schläft."],
+["die Bäckerei", "Bäckereien", "la panadería", "bakery", "Die Bäckerei ist um die Ecke."],
+["das Bad", "Bäder", "el baño", "bathroom", "Ich bin im Bad."],
+["baden", "", "bañarse", "to bathe", "Heute bade ich."],
+["die Bahn", "Bahnen", "el tren, ferrocarril", "train, railway", "Ich fahre mit der Bahn."],
+["der Bahnhof", "Bahnhöfe", "la estación", "station", "Wo ist der Bahnhof?"],
+["der Bahnsteig", "Bahnsteige", "el andén", "platform", "Der Zug steht am Bahnsteig zwei."],
+["bald", "", "pronto", "soon", "Bis bald!"],
+["der Balkon", "Balkone", "el balcón", "balcony", "Wir frühstücken auf dem Balkon."],
+["die Banane", "Bananen", "la banana", "banana", "Die Banane ist gelb."],
+["die Bank", "Banken", "el banco (dinero)", "bank", "Ich muss zur Bank."],
+["bar", "", "en efectivo", "in cash", "Ich zahle bar."],
+["der Bauch", "Bäuche", "la barriga", "belly", "Mein Bauch tut weh."],
+["der Baum", "Bäume", "el árbol", "tree", "Der Baum ist hoch."],
+["der Beamte", "Beamten", "el funcionario", "civil servant", "Der Beamte hilft mir."],
+["bedeuten", "", "significar", "to mean", "Was bedeutet das?"],
+["beginnen", "", "comenzar", "to start", "Der Kurs beginnt heute."],
+["bei", "", "en casa de, cerca de", "at, near", "Ich bin bei meiner Mutter."],
+["beide", "", "ambos", "both", "Wir kommen beide."],
+["das Bein", "Beine", "la pierna", "leg", "Mein Bein tut weh."],
+["das Beispiel", "Beispiele", "el ejemplo", "example", "Gib mir ein Beispiel."],
+["zum Beispiel", "", "por ejemplo", "for example", "Obst, zum Beispiel Äpfel."],
+["bekannt", "", "conocido", "well-known", "Das Lied ist bekannt."],
+["der Bekannte", "Bekannten", "el conocido", "acquaintance", "Er ist ein Bekannter von mir."],
+["bekommen", "", "recibir", "to get", "Ich bekomme einen Brief."],
+["benutzen", "", "usar", "to use", "Darf ich dein Handy benutzen?"],
+["der Beruf", "Berufe", "la profesión", "job, profession", "Was bist du von Beruf?"],
+["besetzt", "", "ocupado", "occupied", "Das Bad ist besetzt."],
+["besichtigen", "", "visitar (un lugar)", "to tour", "Wir besichtigen das Schloss."],
+["besser", "", "mejor", "better", "Heute geht es mir besser."],
+["beste", "", "el mejor", "best", "Du bist die Beste!"],
+["bestellen", "", "pedir, encargar", "to order", "Ich bestelle eine Pizza."],
+["besuchen", "", "visitar (a alguien)", "to visit", "Wir besuchen Oma."],
+["das Bett", "Betten", "la cama", "bed", "Ab ins Bett!"],
+["bezahlen", "", "pagar", "to pay", "Ich möchte bezahlen."],
+["das Bier", "Biere", "la cerveza", "beer", "Ein Bier, bitte."],
+["das Bild", "Bilder", "la imagen, el cuadro", "picture", "Das Bild ist schön."],
+["billig", "", "barato", "cheap", "Das ist billig."],
+["die Birne", "Birnen", "la pera", "pear", "Die Birne ist weich."],
+["bis", "", "hasta", "until", "Bis morgen!"],
+["bisschen", "", "un poco", "a bit", "Ich spreche ein bisschen Deutsch."],
+["bitte", "", "por favor, de nada", "please, you're welcome", "Einen Kaffee, bitte."],
+["die Bitte", "Bitten", "la petición", "request", "Ich habe eine Bitte."],
+["bitten", "", "pedir (un favor)", "to ask for", "Ich bitte dich um Hilfe."],
+["bitter", "", "amargo", "bitter", "Der Kaffee ist bitter."],
+["bleiben", "", "quedarse", "to stay", "Bleib noch ein bisschen."],
+["der Bleistift", "Bleistifte", "el lápiz", "pencil", "Hast du einen Bleistift?"],
+["der Blick", "Blicke", "la vista, mirada", "view, glance", "Der Blick ist herrlich."],
+["die Blume", "Blumen", "la flor", "flower", "Die Blumen sind für dich."],
+["der Bogen", "Bögen", "la hoja de respuestas", "answer sheet", "Schreib auf den Bogen."],
+["böse", "", "enojado, malo", "angry, bad", "Bist du böse auf mich?"],
+["brauchen", "", "necesitar", "to need", "Ich brauche Hilfe."],
+["breit", "", "ancho", "wide", "Die Straße ist breit."],
+["der Brief", "Briefe", "la carta", "letter", "Ich schreibe einen Brief."],
+["die Briefmarke", "Briefmarken", "la estampilla", "stamp", "Ich brauche eine Briefmarke."],
+["bringen", "", "traer, llevar", "to bring", "Bringst du mir Wasser?"],
+["das Brot", "Brote", "el pan", "bread", "Wir brauchen Brot."],
+["das Brötchen", "Brötchen", "el panecillo", "bread roll", "Ich hole Brötchen."],
+["der Bruder", "Brüder", "el hermano", "brother", "Mein Bruder wohnt in Madrid."],
+["das Buch", "Bücher", "el libro", "book", "Ich lese ein Buch."],
+["der Buchstabe", "Buchstaben", "la letra", "letter (of the alphabet)", "Der erste Buchstabe ist A."],
+["buchstabieren", "", "deletrear", "to spell", "Können Sie das buchstabieren?"],
+["der Bus", "Busse", "el bus", "bus", "Der Bus kommt gleich."],
+["die Butter", "", "la mantequilla", "butter", "Brot mit Butter."],
+["das Café", "Cafés", "la cafetería", "café", "Wir gehen ins Café."],
+["die CD", "CDs", "el CD", "CD", "Die CD ist alt."],
+["der Chef", "Chefs", "el jefe", "boss", "Mein Chef ist nett."],
+["circa", "", "aproximadamente", "about", "Circa zehn Minuten."],
+["der Computer", "Computer", "el computador", "computer", "Der Computer ist langsam."],
+["da", "", "ahí, allí", "there", "Da bist du ja!"],
+["die Dame", "Damen", "la señora", "lady", "Die Dame wartet."],
+["daneben", "", "al lado", "next to it", "Die Bank ist daneben."],
+["danken", "", "agradecer", "to thank", "Ich danke dir."],
+["der Dank", "", "el agradecimiento", "thanks", "Vielen Dank!"],
+["danke", "", "gracias", "thank you", "Danke schön!"],
+["dann", "", "entonces, luego", "then", "Bis dann!"],
+["das Datum", "Daten", "la fecha", "date", "Welches Datum ist heute?"],
+["dauern", "", "durar", "to take (time)", "Wie lange dauert das?"],
+["dein", "", "tu", "your", "Ist das dein Handy?"],
+["denn", "", "pues, porque", "because", "Ich bleibe, denn es regnet."],
+["der, die, das", "", "el, la, lo", "the", "der Mann, die Frau, das Kind"],
+["dich", "", "te, a ti", "you (object)", "Ich liebe dich."],
+["dies-", "", "este", "this", "Dieses Haus ist alt."],
+["dir", "", "a ti, te", "to you", "Ich helfe dir."],
+["die Disco", "Discos", "la discoteca", "disco", "Gehen wir in die Disco?"],
+["der Doktor", "Doktoren", "el doctor", "doctor", "Guten Tag, Herr Doktor."],
+["das Doppelzimmer", "Doppelzimmer", "la habitación doble", "double room", "Ein Doppelzimmer, bitte."],
+["das Dorf", "Dörfer", "el pueblo", "village", "Sie wohnt in einem Dorf."],
+["dort", "", "allá", "over there", "Der Bahnhof ist dort."],
+["draußen", "", "afuera", "outside", "Draußen ist es kalt."],
+["drucken", "", "imprimir", "to print", "Kannst du das drucken?"],
+["der Drucker", "Drucker", "la impresora", "printer", "Der Drucker ist leer."],
+["drücken", "", "apretar, empujar", "to press, push", "Bitte hier drücken."],
+["durch", "", "a través de", "through", "Wir gehen durch den Park."],
+["die Durchsage", "Durchsagen", "el anuncio por altavoz", "announcement", "Hör auf die Durchsage."],
+["dürfen", "", "tener permiso, poder", "may", "Darf ich rein?"],
+["der Durst", "", "la sed", "thirst", "Ich habe Durst."],
+["sich duschen", "", "ducharse", "to shower", "Ich dusche mich schnell."],
+["die Dusche", "Duschen", "la ducha", "shower", "Die Dusche ist heiß."],
+["die Ecke", "Ecken", "la esquina", "corner", "Der Laden ist um die Ecke."],
+["die Ehefrau", "Ehefrauen", "la esposa", "wife", "Das ist meine Ehefrau."],
+["der Ehemann", "Ehemänner", "el esposo", "husband", "Mein Ehemann kocht."],
+["das Ei", "Eier", "el huevo", "egg", "Möchtest du ein Ei?"],
+["eilig", "", "apurado", "in a hurry", "Ich habe es eilig."],
+["ein", "", "un, una", "a, one", "ein Hund, eine Katze"],
+["einfach", "", "fácil, simple", "easy, simple", "Das ist ganz einfach."],
+["der Eingang", "Eingänge", "la entrada", "entrance", "Wo ist der Eingang?"],
+["einkaufen", "", "hacer las compras", "to shop", "Ich gehe einkaufen."],
+["einladen", "", "invitar", "to invite", "Ich lade dich ein."],
+["die Einladung", "Einladungen", "la invitación", "invitation", "Danke für die Einladung."],
+["einmal", "", "una vez", "once", "Noch einmal, bitte."],
+["einsteigen", "", "subirse", "to get in, board", "Bitte einsteigen!"],
+["der Eintritt", "", "la entrada (precio)", "admission", "Der Eintritt ist frei."],
+["das Einzelzimmer", "Einzelzimmer", "la habitación individual", "single room", "Ich habe ein Einzelzimmer."],
+["die Eltern", "", "los padres", "parents", "Meine Eltern kommen."],
+["die E-Mail", "E-Mails", "el correo electrónico", "email", "Ich schicke dir eine E-Mail."],
+["der Empfänger", "Empfänger", "el destinatario", "recipient", "Wer ist der Empfänger?"],
+["empfehlen", "", "recomendar", "to recommend", "Was empfehlen Sie?"],
+["enden", "", "terminar", "to end", "Der Film endet um zehn."],
+["das Ende", "Enden", "el final", "end", "Ende gut, alles gut."],
+["entschuldigen", "", "disculpar", "to excuse", "Entschuldigen Sie, bitte."],
+["die Entschuldigung", "Entschuldigungen", "la disculpa, perdón", "apology, sorry", "Entschuldigung!"],
+["er", "", "él", "he", "Er ist hier."],
+["das Ergebnis", "Ergebnisse", "el resultado", "result", "Das Ergebnis ist gut."],
+["erklären", "", "explicar", "to explain", "Kannst du mir das erklären?"],
+["erlauben", "", "permitir", "to allow", "Das ist nicht erlaubt."],
+["der Erwachsene", "Erwachsenen", "el adulto", "adult", "Zwei Erwachsene, bitte."],
+["erzählen", "", "contar", "to tell", "Erzähl mir alles!"],
+["es", "", "ello (sujeto neutro)", "it", "Es ist spät."],
+["essen", "", "comer", "to eat", "Wir essen um eins."],
+["das Essen", "Essen", "la comida", "food, meal", "Das Essen ist fertig."],
+["euer", "", "su (de ustedes)", "your (plural)", "Ist das euer Auto?"],
+["fahren", "", "ir (en vehículo), manejar", "to drive, go", "Wir fahren nach Hause."],
+["der Fahrer", "Fahrer", "el conductor", "driver", "Der Fahrer ist nett."],
+["die Fahrkarte", "Fahrkarten", "el pasaje, boleto", "ticket", "Wo ist die Fahrkarte?"],
+["das Fahrrad", "Fahrräder", "la bicicleta", "bicycle", "Ich fahre Fahrrad."],
+["falsch", "", "incorrecto", "wrong", "Das ist falsch."],
+["die Familie", "Familien", "la familia", "family", "Meine Familie ist groß."],
+["der Familienname", "Familiennamen", "el apellido", "surname", "Wie ist Ihr Familienname?"],
+["der Familienstand", "", "el estado civil", "marital status", "Familienstand: verheiratet."],
+["die Farbe", "Farben", "el color", "color", "Welche Farbe magst du?"],
+["das Fax", "Faxe", "el fax", "fax", "Schicken Sie ein Fax."],
+["der Feiertag", "Feiertage", "el feriado", "public holiday", "Morgen ist Feiertag."],
+["feiern", "", "celebrar", "to celebrate", "Wir feiern heute!"],
+["fehlen", "", "faltar, extrañar", "to be missing", "Du fehlst mir."],
+["der Fehler", "Fehler", "el error", "mistake", "Fehler sind okay."],
+["fernsehen", "", "ver televisión", "to watch TV", "Wir sehen heute fern."],
+["fertig", "", "listo", "ready, done", "Ich bin fertig."],
+["das Feuer", "Feuer", "el fuego", "fire", "Das Feuer ist warm."],
+["das Fieber", "", "la fiebre", "fever", "Du hast Fieber."],
+["der Film", "Filme", "la película", "film", "Der Film war gut."],
+["finden", "", "encontrar, parecer", "to find, think", "Ich finde das schön."],
+["die Firma", "Firmen", "la empresa", "company", "Die Firma ist groß."],
+["der Fisch", "Fische", "el pescado, pez", "fish", "Heute gibt es Fisch."],
+["die Flasche", "Flaschen", "la botella", "bottle", "Eine Flasche Wasser."],
+["das Fleisch", "", "la carne", "meat", "Ich esse wenig Fleisch."],
+["fliegen", "", "volar", "to fly", "Wir fliegen nach Spanien."],
+["abfliegen", "", "despegar", "to take off", "Wir fliegen um sechs ab."],
+["der Abflug", "Abflüge", "la salida del vuelo", "departure (flight)", "Der Abflug ist pünktlich."],
+["der Flughafen", "Flughäfen", "el aeropuerto", "airport", "Ich hole dich am Flughafen ab."],
+["das Flugzeug", "Flugzeuge", "el avión", "airplane", "Das Flugzeug ist voll."],
+["das Formular", "Formulare", "el formulario", "form", "Bitte das Formular ausfüllen."],
+["das Foto", "Fotos", "la foto", "photo", "Mach ein Foto!"],
+["fragen", "", "preguntar", "to ask", "Darf ich etwas fragen?"],
+["die Frage", "Fragen", "la pregunta", "question", "Ich habe eine Frage."],
+["die Frau", "Frauen", "la mujer, señora", "woman, Mrs.", "Frau Meier ist hier."],
+["frei", "", "libre", "free", "Ist hier frei?"],
+["die Freizeit", "", "el tiempo libre", "free time", "Was machst du in der Freizeit?"],
+["fremd", "", "extraño, ajeno", "foreign, strange", "Ich bin fremd hier."],
+["sich freuen", "", "alegrarse", "to be glad", "Ich freue mich!"],
+["der Freund", "Freunde", "el amigo, novio", "friend, boyfriend", "Er ist ein guter Freund."],
+["früher", "", "antes", "earlier, formerly", "Früher war das anders."],
+["frühstücken", "", "desayunar", "to have breakfast", "Wir frühstücken zusammen."],
+["das Frühstück", "Frühstücke", "el desayuno", "breakfast", "Das Frühstück ist fertig."],
+["die Führung", "Führungen", "la visita guiada", "guided tour", "Die Führung beginnt um elf."],
+["für", "", "para", "for", "Das ist für dich."],
+["der Fuß", "Füße", "el pie", "foot", "Ich gehe zu Fuß."],
+["der Fußball", "Fußbälle", "el fútbol", "football", "Spielst du Fußball?"],
+["der Garten", "Gärten", "el jardín", "garden", "Die Kinder sind im Garten."],
+["der Gast", "Gäste", "el invitado", "guest", "Wir haben Gäste."],
+["geben", "", "dar", "to give", "Gib mir bitte das Salz."],
+["geboren", "", "nacido", "born", "Ich bin in Lima geboren."],
+["das Geburtsjahr", "Geburtsjahre", "el año de nacimiento", "year of birth", "Was ist dein Geburtsjahr?"],
+["der Geburtsort", "Geburtsorte", "el lugar de nacimiento", "place of birth", "Geburtsort: Bogotá."],
+["der Geburtstag", "Geburtstage", "el cumpleaños", "birthday", "Alles Gute zum Geburtstag!"],
+["gefallen", "", "gustar", "to please", "Das gefällt mir."],
+["gegen", "", "contra, hacia (hora)", "against, around", "Ich komme gegen acht."],
+["gehen", "", "ir (a pie)", "to go", "Wir gehen ins Kino."],
+["gehören", "", "pertenecer", "to belong", "Das gehört mir."],
+["das Geld", "", "el dinero", "money", "Ich habe kein Geld dabei."],
+["das Gemüse", "", "la verdura", "vegetables", "Iss dein Gemüse."],
+["das Gepäck", "", "el equipaje", "luggage", "Wo ist unser Gepäck?"],
+["gerade", "", "justo ahora", "just now", "Ich koche gerade."],
+["geradeaus", "", "derecho", "straight ahead", "Immer geradeaus."],
+["gern", "", "con gusto", "gladly", "Ich koche gern."],
+["das Geschäft", "Geschäfte", "la tienda, negocio", "shop, business", "Das Geschäft ist zu."],
+["das Geschenk", "Geschenke", "el regalo", "present", "Ein Geschenk für dich."],
+["die Geschwister", "", "los hermanos", "siblings", "Hast du Geschwister?"],
+["das Gespräch", "Gespräche", "la conversación", "conversation", "Das war ein gutes Gespräch."],
+["gestern", "", "ayer", "yesterday", "Gestern war ich müde."],
+["gestorben", "", "fallecido", "died", "Mein Opa ist gestorben."],
+["das Getränk", "Getränke", "la bebida", "drink", "Die Getränke sind kalt."],
+["das Gewicht", "Gewichte", "el peso", "weight", "Das Gewicht ist okay."],
+["gewinnen", "", "ganar", "to win", "Wir gewinnen!"],
+["das Glas", "Gläser", "el vaso, copa", "glass", "Ein Glas Wein, bitte."],
+["glauben", "", "creer", "to believe", "Ich glaube dir."],
+["gleich", "", "enseguida, igual", "right away, same", "Ich komme gleich."],
+["das Gleis", "Gleise", "la vía", "track", "Der Zug fährt von Gleis drei."],
+["das Glück", "", "la suerte, felicidad", "luck, happiness", "Viel Glück!"],
+["glücklich", "", "feliz", "happy", "Ich bin glücklich."],
+["der Glückwunsch", "Glückwünsche", "la felicitación", "congratulations", "Herzlichen Glückwunsch!"],
+["der Grad", "Grade", "el grado", "degree", "Es sind zwanzig Grad."],
+["gratulieren", "", "felicitar", "to congratulate", "Ich gratuliere dir!"],
+["grillen", "", "hacer asado", "to barbecue", "Am Sonntag grillen wir."],
+["groß", "", "grande, alto", "big, tall", "Du bist aber groß!"],
+["die Größe", "Größen", "la talla, tamaño", "size", "Welche Größe hast du?"],
+["die Großeltern", "", "los abuelos", "grandparents", "Die Großeltern sind da."],
+["die Großmutter", "Großmütter", "la abuela", "grandmother", "Meine Großmutter ist 80."],
+["der Großvater", "Großväter", "el abuelo", "grandfather", "Mein Großvater liest viel."],
+["die Gruppe", "Gruppen", "el grupo", "group", "Die Gruppe wartet."],
+["der Gruß", "Grüße", "el saludo", "greeting", "Viele Grüße!"],
+["gültig", "", "válido", "valid", "Das Ticket ist gültig."],
+["günstig", "", "conveniente, barato", "good value", "Das ist sehr günstig."],
+["gut", "", "bueno, bien", "good, well", "Sehr gut!"],
+["das Haar", "Haare", "el pelo", "hair", "Deine Haare sind schön."],
+["haben", "", "tener", "to have", "Ich habe Zeit."],
+["das Hähnchen", "Hähnchen", "el pollo", "chicken", "Es gibt Hähnchen mit Reis."],
+["die Halbpension", "", "la media pensión", "half board", "Wir buchen Halbpension."],
+["die Halle", "Hallen", "el salón, pabellón", "hall", "Wir warten in der Halle."],
+["hallo", "", "hola", "hello", "Hallo, wie geht's?"],
+["halten", "", "parar, sostener", "to stop, hold", "Halt das bitte."],
+["die Haltestelle", "Haltestellen", "la parada", "stop (bus)", "Die Haltestelle ist da."],
+["die Hand", "Hände", "la mano", "hand", "Gib mir die Hand."],
+["das Handy", "Handys", "el celular", "mobile phone", "Mein Handy ist leer."],
+["das Haus", "Häuser", "la casa", "house", "Ich bin zu Hause."],
+["die Hausaufgabe", "Hausaufgaben", "la tarea escolar", "homework", "Ich mache Hausaufgaben."],
+["die Hausfrau", "Hausfrauen", "el ama de casa", "housewife", "Sie ist Hausfrau."],
+["der Hausmann", "Hausmänner", "el amo de casa", "house husband", "Er ist Hausmann."],
+["die Heimat", "", "la tierra natal", "homeland", "Chile ist meine Heimat."],
+["heiraten", "", "casarse", "to marry", "Sie heiraten im Mai."],
+["heißen", "", "llamarse", "to be called", "Ich heiße Ana."],
+["helfen", "", "ayudar", "to help", "Ich helfe dir."],
+["hell", "", "claro, luminoso", "light, bright", "Das Zimmer ist hell."],
+["der Herd", "Herde", "la cocina (aparato)", "stove", "Der Herd ist heiß."],
+["der Herr", "Herren", "el señor", "gentleman, Mr.", "Guten Tag, Herr Weber."],
+["herzlich", "", "cordial, de corazón", "warm", "Herzlich willkommen!"],
+["heute", "", "hoy", "today", "Heute ist Freitag."],
+["hier", "", "aquí", "here", "Ich bin hier."],
+["die Hilfe", "Hilfen", "la ayuda", "help", "Danke für die Hilfe."],
+["hinten", "", "atrás", "at the back", "Das Bad ist hinten."],
+["das Hobby", "Hobbys", "el pasatiempo", "hobby", "Kochen ist mein Hobby."],
+["hoch", "", "alto", "high", "Der Berg ist hoch."],
+["die Hochzeit", "Hochzeiten", "la boda", "wedding", "Die Hochzeit war schön."],
+["holen", "", "ir a buscar", "to fetch", "Ich hole das Brot."],
+["hören", "", "oír, escuchar", "to hear", "Hörst du mich?"],
+["das Hotel", "Hotels", "el hotel", "hotel", "Das Hotel ist gut."],
+["der Hund", "Hunde", "el perro", "dog", "Der Hund will raus."],
+["der Hunger", "", "el hambre", "hunger", "Ich habe Hunger."],
+["ich", "", "yo", "I", "Ich bin's."],
+["ihr", "", "ustedes, su (de ella)", "you (plural), her", "Wo seid ihr?"],
+["ihm", "", "a él, le", "to him", "Ich helfe ihm."],
+["ihn", "", "lo, a él", "him", "Ich kenne ihn."],
+["immer", "", "siempre", "always", "Ich liebe dich für immer."],
+["in", "", "en, dentro de", "in", "Ich bin in der Küche."],
+["die Information", "Informationen", "la información", "information", "Danke für die Information."],
+["international", "", "internacional", "international", "Das Team ist international."],
+["das Internet", "", "el internet", "internet", "Das Internet geht nicht."],
+["ja", "", "sí", "yes", "Ja, gern."],
+["die Jacke", "Jacken", "la chaqueta", "jacket", "Nimm deine Jacke mit."],
+["jed-", "", "cada", "every", "Jeden Tag ein bisschen."],
+["jetzt", "", "ahora", "now", "Jetzt nicht."],
+["der Job", "Jobs", "el empleo", "job", "Ich habe einen neuen Job."],
+["der Jugendliche", "Jugendlichen", "el joven (adolescente)", "teenager", "Die Jugendlichen lachen."],
+["jung", "", "joven", "young", "Sie ist noch jung."],
+["der Junge", "Jungen", "el niño, muchacho", "boy", "Der Junge spielt."],
+["der Kaffee", "Kaffees", "el café", "coffee", "Kaffee ist fertig!"],
+["kaputt", "", "roto, averiado", "broken", "Die Lampe ist kaputt."],
+["die Karte", "Karten", "la tarjeta, carta, menú", "card, menu", "Die Karte, bitte."],
+["die Kreditkarte", "Kreditkarten", "la tarjeta de crédito", "credit card", "Kann ich mit Kreditkarte zahlen?"],
+["die Kartoffel", "Kartoffeln", "la papa", "potato", "Die Kartoffeln sind gar."],
+["die Kasse", "Kassen", "la caja (de pago)", "checkout", "Bitte an der Kasse zahlen."],
+["kaufen", "", "comprar", "to buy", "Ich kaufe Milch."],
+["kein", "", "ningún, no", "no, not a", "Kein Problem."],
+["kennen", "", "conocer", "to know (someone)", "Kennst du ihn?"],
+["kennenlernen", "", "conocer (por primera vez)", "to get to know", "Schön, dich kennenzulernen."],
+["das Kind", "Kinder", "el niño, hijo", "child", "Die Kinder schlafen."],
+["der Kindergarten", "Kindergärten", "el jardín infantil", "kindergarten", "Er geht in den Kindergarten."],
+["das Kino", "Kinos", "el cine", "cinema", "Gehen wir ins Kino?"],
+["der Kiosk", "Kioske", "el kiosco", "kiosk", "Der Kiosk hat noch auf."],
+["klar", "", "claro", "clear, sure", "Ja, klar!"],
+["die Klasse", "Klassen", "la clase, el curso", "class", "Meine Klasse ist nett."],
+["die Kleidung", "", "la ropa", "clothing", "Die Kleidung ist nass."],
+["klein", "", "pequeño", "small", "Die Wohnung ist klein."],
+["kochen", "", "cocinar", "to cook", "Heute koche ich."],
+["der Koffer", "Koffer", "la maleta", "suitcase", "Der Koffer ist schwer."],
+["der Kollege", "Kollegen", "el colega", "colleague", "Mein Kollege ist krank."],
+["kommen", "", "venir", "to come", "Komm her!"],
+["können", "", "poder, saber", "can", "Ich kann das."],
+["das Konto", "Konten", "la cuenta bancaria", "bank account", "Das Geld ist auf dem Konto."],
+["der Kopf", "Köpfe", "la cabeza", "head", "Mein Kopf tut weh."],
+["kosten", "", "costar", "to cost", "Was kostet das?"],
+["krank", "", "enfermo", "sick", "Ich bin krank."],
+["kriegen", "", "recibir (coloquial)", "to get", "Was kriegst du?"],
+["die Küche", "Küchen", "la cocina", "kitchen", "Wir sind in der Küche."],
+["der Kuchen", "Kuchen", "el pastel, queque", "cake", "Der Kuchen ist lecker."],
+["der Kugelschreiber", "Kugelschreiber", "el bolígrafo", "ballpoint pen", "Hast du einen Kugelschreiber?"],
+["der Kühlschrank", "Kühlschränke", "el refrigerador", "fridge", "Die Milch ist im Kühlschrank."],
+["kulturell", "", "cultural", "cultural", "Berlin ist kulturell interessant."],
+["sich kümmern", "", "ocuparse de", "to take care of", "Ich kümmere mich darum."],
+["der Kunde", "Kunden", "el cliente", "customer", "Der Kunde wartet."],
+["der Kurs", "Kurse", "el curso", "course", "Der Kurs ist gut."],
+["kurz", "", "corto", "short", "Ich bin kurz weg."],
+["lachen", "", "reír", "to laugh", "Wir lachen viel."],
+["der Laden", "Läden", "la tienda", "shop", "Der Laden ist zu."],
+["das Land", "Länder", "el país, campo", "country", "Aus welchem Land kommst du?"],
+["lang", "", "largo", "long", "Der Tag war lang."],
+["lange", "", "mucho tiempo", "a long time", "Wie lange noch?"],
+["langsam", "", "despacio", "slow", "Langsamer, bitte."],
+["laufen", "", "correr, caminar", "to run, walk", "Ich laufe im Park."],
+["laut", "", "fuerte, ruidoso", "loud", "Die Musik ist zu laut."],
+["leben", "", "vivir", "to live", "Wir leben hier."],
+["das Leben", "Leben", "la vida", "life", "Das Leben ist schön."],
+["die Lebensmittel", "", "los alimentos", "groceries", "Die Lebensmittel sind teuer."],
+["ledig", "", "soltero", "single", "Er ist ledig."],
+["legen", "", "poner (acostado)", "to lay, put", "Leg es auf den Tisch."],
+["der Lehrer", "Lehrer", "el profesor", "teacher", "Der Lehrer ist geduldig."],
+["leicht", "", "fácil, liviano", "easy, light", "Deutsch ist nicht leicht."],
+["leider", "", "lamentablemente", "unfortunately", "Leider nicht."],
+["leise", "", "bajo, silencioso", "quiet", "Sei bitte leise."],
+["lernen", "", "aprender, estudiar", "to learn", "Wir lernen Deutsch."],
+["lesen", "", "leer", "to read", "Er liest die Zeitung."],
+["letzt-", "", "último, pasado", "last", "Letzte Woche war ich krank."],
+["die Leute", "", "la gente", "people", "Die Leute sind nett."],
+["das Licht", "Lichter", "la luz", "light", "Das Licht ist an."],
+["lieb", "", "querido, amable", "dear, kind", "Das ist lieb von dir."],
+["lieben", "", "amar", "to love", "Wir lieben euch."],
+["lieber", "", "preferentemente", "rather", "Ich trinke lieber Tee."],
+["Lieblings-", "", "favorito", "favorite", "Mein Lieblingsessen ist Pizza."],
+["das Lied", "Lieder", "la canción", "song", "Das Lied kenne ich."],
+["liegen", "", "estar (acostado, ubicado)", "to lie", "Das Handy liegt hier."],
+["links", "", "a la izquierda", "left", "Gehen Sie links."],
+["der Lkw", "Lkws", "el camión", "truck", "Der Lkw ist langsam."],
+["das Lokal", "Lokale", "el local, restaurante", "pub, restaurant", "Das Lokal ist voll."],
+["die Lösung", "Lösungen", "la solución", "solution", "Ich habe eine Lösung."],
+["lustig", "", "divertido", "funny", "Das ist lustig."],
+["machen", "", "hacer", "to do, make", "Was machst du?"],
+["das Mädchen", "Mädchen", "la niña, muchacha", "girl", "Das Mädchen singt."],
+["man", "", "uno, se", "one, people", "Wie sagt man das?"],
+["der Mann", "Männer", "el hombre, esposo", "man, husband", "Mein Mann arbeitet."],
+["männlich", "", "masculino", "male", "Geschlecht: männlich."],
+["die Maschine", "Maschinen", "la máquina, avión", "machine", "Die Maschine läuft."],
+["das Meer", "Meere", "el mar", "sea", "Wir fahren ans Meer."],
+["mehr", "", "más", "more", "Möchtest du mehr?"],
+["mein", "", "mi", "my", "mein Schatz"],
+["meist-", "", "la mayoría", "most", "Die meisten schlafen."],
+["der Mensch", "Menschen", "la persona, el ser humano", "person", "Du bist ein guter Mensch."],
+["mieten", "", "arrendar", "to rent", "Wir mieten ein Auto."],
+["die Miete", "Mieten", "el arriendo", "rent", "Die Miete ist hoch."],
+["die Milch", "", "la leche", "milk", "Kaffee mit Milch?"],
+["mit", "", "con", "with", "Kommst du mit?"],
+["mitbringen", "", "traer consigo", "to bring along", "Soll ich etwas mitbringen?"],
+["mitkommen", "", "venir también", "to come along", "Kommst du mit?"],
+["mitmachen", "", "participar", "to join in", "Machst du mit?"],
+["mitnehmen", "", "llevarse", "to take along", "Nimm den Schirm mit."],
+["die Mitte", "", "el centro", "middle", "Er sitzt in der Mitte."],
+["die Möbel", "", "los muebles", "furniture", "Die Möbel sind neu."],
+["möchten", "", "querer (cortés)", "would like", "Ich möchte Tee."],
+["mögen", "", "gustar, querer", "to like", "Ich mag dich."],
+["möglich", "", "posible", "possible", "Alles ist möglich."],
+["der Moment", "Momente", "el momento", "moment", "Einen Moment!"],
+["morgen", "", "mañana (día)", "tomorrow", "Bis morgen!"],
+["müde", "", "cansado", "tired", "Ich bin müde."],
+["der Mund", "Münder", "la boca", "mouth", "Mund auf!"],
+["müssen", "", "tener que", "must", "Ich muss gehen."],
+["die Mutter", "Mütter", "la madre", "mother", "Meine Mutter ruft an."],
+["nach", "", "a, hacia; después de", "to, after", "Ich fahre nach Berlin."],
+["nächst-", "", "próximo", "next", "Nächste Woche."],
+["der Name", "Namen", "el nombre", "name", "Mein Name ist Luis."],
+["nehmen", "", "tomar", "to take", "Ich nehme den Bus."],
+["nein", "", "no", "no", "Nein, danke."],
+["neu", "", "nuevo", "new", "Ist das neu?"],
+["nicht", "", "no", "not", "Das weiß ich nicht."],
+["nichts", "", "nada", "nothing", "Das macht nichts."],
+["nie", "", "nunca", "never", "Ich rauche nie."],
+["noch", "", "todavía, aún", "still, yet", "Noch nicht."],
+["normal", "", "normal", "normal", "Das ist ganz normal."],
+["die Nummer", "Nummern", "el número", "number", "Wie ist deine Nummer?"],
+["nur", "", "solo", "only", "Nur ein bisschen."],
+["oben", "", "arriba", "upstairs, above", "Ich bin oben."],
+["das Obst", "", "la fruta", "fruit", "Obst ist gesund."],
+["oder", "", "o", "or", "Tee oder Kaffee?"],
+["öffnen", "", "abrir", "to open", "Öffne das Fenster."],
+["geöffnet", "", "abierto", "open", "Die Bank ist geöffnet."],
+["oft", "", "a menudo", "often", "Wir kochen oft."],
+["ohne", "", "sin", "without", "Ohne Zucker, bitte."],
+["das Öl", "Öle", "el aceite", "oil", "Etwas Öl in die Pfanne."],
+["die Oma", "Omas", "la abuelita", "grandma", "Oma backt Kuchen."],
+["der Opa", "Opas", "el abuelito", "grandpa", "Opa schläft."],
+["die Ordnung", "", "el orden", "order", "Alles in Ordnung."],
+["der Ort", "Orte", "el lugar", "place", "Ein schöner Ort."],
+["das Papier", "Papiere", "el papel", "paper", "Ich brauche Papier."],
+["die Papiere", "", "los documentos", "documents", "Hast du die Papiere?"],
+["der Partner", "Partner", "la pareja (hombre), socio", "partner", "Mein Partner heißt Tom."],
+["die Partnerin", "Partnerinnen", "la pareja (mujer), socia", "partner (female)", "Das ist meine Partnerin."],
+["die Party", "Partys", "la fiesta", "party", "Die Party ist heute."],
+["der Pass", "Pässe", "el pasaporte", "passport", "Wo ist mein Pass?"],
+["die Pause", "Pausen", "la pausa", "break", "Machen wir Pause."],
+["der Plan", "Pläne", "el plan", "plan", "Hast du einen Plan?"],
+["der Platz", "Plätze", "el asiento, lugar, plaza", "seat, place", "Ist dieser Platz frei?"],
+["die Polizei", "", "la policía", "police", "Ruf die Polizei."],
+["die Pommes frites", "", "las papas fritas", "fries", "Einmal Pommes, bitte."],
+["die Post", "", "el correo", "mail, post office", "Ist Post da?"],
+["die Postleitzahl", "Postleitzahlen", "el código postal", "postcode", "Wie ist die Postleitzahl?"],
+["das Praktikum", "Praktika", "la práctica laboral", "internship", "Sie macht ein Praktikum."],
+["die Praxis", "Praxen", "la consulta médica", "doctor's office", "Die Praxis ist zu."],
+["der Preis", "Preise", "el precio, premio", "price, prize", "Der Preis ist gut."],
+["das Problem", "Probleme", "el problema", "problem", "Wo ist das Problem?"],
+["der Prospekt", "Prospekte", "el folleto", "brochure", "Hier ist ein Prospekt."],
+["die Prüfung", "Prüfungen", "el examen", "exam", "Die Prüfung ist leicht."],
+["pünktlich", "", "puntual", "on time", "Sei bitte pünktlich."],
+["Rad fahren", "", "andar en bicicleta", "to cycle", "Ich fahre gern Rad."],
+["rauchen", "", "fumar", "to smoke", "Hier nicht rauchen."],
+["der Raum", "Räume", "la sala, el espacio", "room, space", "Der Raum ist groß."],
+["die Rechnung", "Rechnungen", "la cuenta, factura", "bill", "Die Rechnung, bitte."],
+["rechts", "", "a la derecha", "right", "Dann rechts."],
+["regnen", "", "llover", "to rain", "Es regnet."],
+["der Regen", "", "la lluvia", "rain", "Der Regen hört auf."],
+["der Reis", "", "el arroz", "rice", "Reis mit Gemüse."],
+["reisen", "", "viajar", "to travel", "Wir reisen gern."],
+["die Reise", "Reisen", "el viaje", "trip", "Gute Reise!"],
+["das Reisebüro", "Reisebüros", "la agencia de viajes", "travel agency", "Frag im Reisebüro."],
+["der Reiseführer", "Reiseführer", "el guía (de viaje)", "guide(book)", "Der Reiseführer hilft."],
+["reparieren", "", "reparar", "to repair", "Kannst du das reparieren?"],
+["die Reparatur", "Reparaturen", "la reparación", "repair", "Die Reparatur ist teuer."],
+["das Restaurant", "Restaurants", "el restaurante", "restaurant", "Das Restaurant ist gut."],
+["die Rezeption", "Rezeptionen", "la recepción", "reception", "Fragen Sie an der Rezeption."],
+["richtig", "", "correcto", "right, correct", "Das ist richtig."],
+["riechen", "", "oler", "to smell", "Das riecht gut!"],
+["ruhig", "", "tranquilo", "calm, quiet", "Bleib ruhig."],
+["der Saft", "Säfte", "el jugo", "juice", "Ein Glas Saft?"],
+["sagen", "", "decir", "to say", "Was hast du gesagt?"],
+["der Salat", "Salate", "la ensalada", "salad", "Ich mache Salat."],
+["das Salz", "", "la sal", "salt", "Da fehlt Salz."],
+["der Satz", "Sätze", "la frase", "sentence", "Sag den ganzen Satz."],
+["die S-Bahn", "S-Bahnen", "el tren urbano", "suburban train", "Nimm die S-Bahn."],
+["der Schalter", "Schalter", "la ventanilla, interruptor", "counter, switch", "Am Schalter drei."],
+["scheinen", "", "brillar, parecer", "to shine, seem", "Die Sonne scheint."],
+["schicken", "", "enviar", "to send", "Schick mir ein Foto."],
+["das Schild", "Schilder", "el letrero", "sign", "Lies das Schild."],
+["der Schinken", "Schinken", "el jamón", "ham", "Brot mit Schinken."],
+["schlafen", "", "dormir", "to sleep", "Schlaf gut!"],
+["schlecht", "", "malo, mal", "bad", "Mir ist schlecht."],
+["schließen", "", "cerrar", "to close", "Schließ bitte die Tür."],
+["geschlossen", "", "cerrado", "closed", "Sonntags geschlossen."],
+["der Schluss", "", "el fin", "end", "Jetzt ist Schluss."],
+["der Schlüssel", "Schlüssel", "la llave", "key", "Wo ist der Schlüssel?"],
+["schmecken", "", "saber (a comida), gustar", "to taste", "Schmeckt's?"],
+["schnell", "", "rápido", "fast", "Komm schnell!"],
+["schon", "", "ya", "already", "Bist du schon da?"],
+["schön", "", "bonito, lindo", "beautiful, nice", "Wie schön!"],
+["der Schrank", "Schränke", "el clóset, armario", "cupboard", "Es ist im Schrank."],
+["schreiben", "", "escribir", "to write", "Schreib mir!"],
+["der Schuh", "Schuhe", "el zapato", "shoe", "Zieh die Schuhe aus."],
+["die Schule", "Schulen", "la escuela", "school", "Die Schule ist aus."],
+["der Schüler", "Schüler", "el alumno", "pupil", "Die Schüler lernen."],
+["schwer", "", "pesado, difícil", "heavy, difficult", "Die Tasche ist schwer."],
+["die Schwester", "Schwestern", "la hermana", "sister", "Meine Schwester kommt."],
+["schwimmen", "", "nadar", "to swim", "Ich kann schwimmen."],
+["das Schwimmbad", "Schwimmbäder", "la piscina", "swimming pool", "Wir gehen ins Schwimmbad."],
+["der See", "Seen", "el lago", "lake", "Der See ist kalt."],
+["sehen", "", "ver", "to see", "Siehst du das?"],
+["die Sehenswürdigkeit", "Sehenswürdigkeiten", "el lugar de interés", "sight", "Köln hat viele Sehenswürdigkeiten."],
+["sehr", "", "muy", "very", "Sehr gut!"],
+["sein", "", "ser, estar; su (de él)", "to be; his", "Ich will bei dir sein."],
+["weg sein", "", "haberse ido", "to be gone", "Der Bus ist weg."],
+["zu sein", "", "estar cerrado", "to be closed", "Die Post ist zu."],
+["seit", "", "desde", "since", "Ich lerne seit Mai."],
+["selbstständig", "", "independiente", "self-employed, independent", "Er ist selbstständig."],
+["sich", "", "se", "oneself", "Er freut sich."],
+["sie", "", "ella, ellos", "she, they", "Sie ist da."],
+["Sie", "", "usted", "you (formal)", "Wie heißen Sie?"],
+["sitzen", "", "estar sentado", "to sit", "Ich sitze gern hier."],
+["so", "", "así, tan", "so, like this", "So geht das."],
+["das Sofa", "Sofas", "el sofá", "sofa", "Ich liege auf dem Sofa."],
+["sofort", "", "de inmediato", "immediately", "Komm sofort!"],
+["der Sohn", "Söhne", "el hijo", "son", "Ihr Sohn ist groß."],
+["sollen", "", "deber", "should", "Was soll ich tun?"],
+["die Sonne", "Sonnen", "el sol", "sun", "Die Sonne scheint."],
+["spät", "", "tarde", "late", "Es ist schon spät."],
+["später", "", "más tarde", "later", "Bis später!"],
+["die Speisekarte", "Speisekarten", "el menú", "menu", "Die Speisekarte, bitte."],
+["spielen", "", "jugar, tocar", "to play", "Die Kinder spielen."],
+["der Sport", "", "el deporte", "sport", "Sport ist gesund."],
+["die Sprache", "Sprachen", "el idioma", "language", "Deutsch ist eine schöne Sprache."],
+["sprechen", "", "hablar", "to speak", "Sprichst du Deutsch?"],
+["die Stadt", "Städte", "la ciudad", "city", "Wir fahren in die Stadt."],
+["stehen", "", "estar de pie", "to stand", "Das Auto steht vor dem Haus."],
+["die Stelle", "Stellen", "el lugar, puesto", "spot, position", "Er sucht eine Stelle."],
+["stellen", "", "poner (de pie)", "to put", "Stell die Flasche hin."],
+["der Stock", "Stockwerke", "el piso (nivel)", "floor, storey", "Im zweiten Stock."],
+["die Straße", "Straßen", "la calle", "street", "Die Straße ist nass."],
+["die Straßenbahn", "Straßenbahnen", "el tranvía", "tram", "Die Straßenbahn kommt."],
+["studieren", "", "estudiar (universidad)", "to study", "Sie studiert Medizin."],
+["das Studium", "Studien", "la carrera universitaria", "studies", "Das Studium ist lang."],
+["der Student", "Studenten", "el estudiante", "student", "Er ist Student."],
+["die Stunde", "Stunden", "la hora (duración)", "hour", "Eine Stunde Deutsch am Tag."],
+["suchen", "", "buscar", "to look for", "Ich suche mein Handy."],
+["tanzen", "", "bailar", "to dance", "Tanzt du mit mir?"],
+["die Tasche", "Taschen", "el bolso", "bag", "Meine Tasche ist weg."],
+["das Taxi", "Taxis", "el taxi", "taxi", "Wir nehmen ein Taxi."],
+["der Tee", "Tees", "el té", "tea", "Der Tee ist heiß."],
+["der Teil", "Teile", "la parte", "part", "Das ist ein Teil davon."],
+["telefonieren", "", "hablar por teléfono", "to phone", "Ich telefoniere gerade."],
+["das Telefon", "Telefone", "el teléfono", "telephone", "Das Telefon klingelt."],
+["der Termin", "Termine", "la cita", "appointment", "Ich habe einen Termin."],
+["der Test", "Tests", "la prueba", "test", "Der Test war leicht."],
+["teuer", "", "caro", "expensive", "Das ist zu teuer."],
+["der Text", "Texte", "el texto", "text", "Lies den Text."],
+["das Thema", "Themen", "el tema", "topic", "Neues Thema!"],
+["das Ticket", "Tickets", "el boleto", "ticket", "Ich habe die Tickets."],
+["der Tisch", "Tische", "la mesa", "table", "Deck den Tisch."],
+["die Tochter", "Töchter", "la hija", "daughter", "Unsere Tochter lacht."],
+["die Toilette", "Toiletten", "el baño, inodoro", "toilet", "Wo ist die Toilette?"],
+["die Tomate", "Tomaten", "el tomate", "tomato", "Die Tomaten sind reif."],
+["tot", "", "muerto", "dead", "Der alte Baum ist tot."],
+["sich treffen", "", "reunirse", "to meet", "Wir treffen uns um acht."],
+["die Treppe", "Treppen", "la escalera", "stairs", "Die Treppe ist steil."],
+["trinken", "", "beber", "to drink", "Was trinkst du?"],
+["tschüss", "", "chao", "bye", "Tschüss, bis morgen!"],
+["tun", "", "hacer", "to do", "Was kann ich tun?"],
+["über", "", "sobre, más de", "over, about", "Wir reden über dich."],
+["übernachten", "", "pasar la noche", "to stay overnight", "Wir übernachten bei Oma."],
+["überweisen", "", "transferir dinero", "to transfer money", "Ich überweise das Geld."],
+["die Uhr", "Uhren", "el reloj, la hora", "clock, o'clock", "Es ist drei Uhr."],
+["um", "", "a (hora), alrededor", "at, around", "Um sieben Uhr."],
+["umziehen", "", "mudarse", "to move house", "Wir ziehen um."],
+["und", "", "y", "and", "Du und ich."],
+["unser", "", "nuestro", "our", "unser Haus"],
+["unten", "", "abajo", "downstairs, below", "Ich warte unten."],
+["unter", "", "debajo de", "under", "Die Katze ist unter dem Bett."],
+["der Unterricht", "", "las clases", "lessons", "Der Unterricht beginnt."],
+["unterschreiben", "", "firmar", "to sign", "Bitte hier unterschreiben."],
+["die Unterschrift", "Unterschriften", "la firma", "signature", "Ihre Unterschrift fehlt."],
+["der Urlaub", "Urlaube", "las vacaciones", "vacation", "Wir haben Urlaub."],
+["der Vater", "Väter", "el padre", "father", "Mein Vater lernt Deutsch."],
+["verboten", "", "prohibido", "forbidden", "Parken verboten."],
+["verdienen", "", "ganar (dinero), merecer", "to earn, deserve", "Du verdienst eine Pause."],
+["der Verein", "Vereine", "el club, asociación", "club", "Er ist im Verein."],
+["verheiratet", "", "casado", "married", "Wir sind verheiratet."],
+["verkaufen", "", "vender", "to sell", "Er verkauft sein Auto."],
+["der Verkäufer", "Verkäufer", "el vendedor", "salesperson", "Der Verkäufer ist nett."],
+["vermieten", "", "dar en arriendo", "to rent out", "Sie vermietet ein Zimmer."],
+["der Vermieter", "Vermieter", "el arrendador", "landlord", "Ruf den Vermieter an."],
+["verstehen", "", "entender", "to understand", "Ich verstehe nicht."],
+["der Verwandte", "Verwandten", "el pariente", "relative", "Meine Verwandten leben in Peru."],
+["viel", "", "mucho", "much", "Viel Spaß!"],
+["vielleicht", "", "quizás", "maybe", "Vielleicht morgen."],
+["von", "", "de, desde", "from, of", "Ein Foto von dir."],
+["vor", "", "delante de, antes de", "in front of, before", "Vor dem Essen."],
+["der Vorname", "Vornamen", "el nombre de pila", "first name", "Wie ist dein Vorname?"],
+["die Vorsicht", "", "la precaución", "caution", "Vorsicht, heiß!"],
+["sich vorstellen", "", "presentarse", "to introduce oneself", "Darf ich mich vorstellen?"],
+["die Vorwahl", "Vorwahlen", "el código de área", "dialling code", "Wie ist die Vorwahl?"],
+["wandern", "", "hacer senderismo", "to hike", "Am Sonntag wandern wir."],
+["wann", "", "cuándo", "when", "Wann kommst du?"],
+["warten", "", "esperar", "to wait", "Warte auf mich!"],
+["warum", "", "por qué", "why", "Warum nicht?"],
+["was", "", "qué", "what", "Was ist los?"],
+["was für ein", "", "qué tipo de", "what kind of", "Was für ein Tag!"],
+["sich waschen", "", "lavarse", "to wash oneself", "Wasch dir die Hände."],
+["das Wasser", "", "el agua", "water", "Ein Wasser, bitte."],
+["weh tun", "", "doler", "to hurt", "Wo tut es weh?"],
+["weiblich", "", "femenino", "female", "Geschlecht: weiblich."],
+["der Wein", "Weine", "el vino", "wine", "Rot- oder Weißwein?"],
+["weit", "", "lejos, amplio", "far", "Ist es weit?"],
+["weiter", "", "más allá, seguir", "further, on", "Mach weiter!"],
+["welch-", "", "cuál", "which", "Welchen Film?"],
+["die Welt", "Welten", "el mundo", "world", "Du bist meine Welt."],
+["wenig", "", "poco", "little, few", "Ich habe wenig Zeit."],
+["wer", "", "quién", "who", "Wer ist das?"],
+["werden", "", "llegar a ser; futuro", "to become, will", "Es wird kalt."],
+["das Wetter", "", "el tiempo (clima)", "weather", "Schönes Wetter heute."],
+["wichtig", "", "importante", "important", "Du bist mir wichtig."],
+["wie", "", "cómo", "how", "Wie bitte?"],
+["wiederholen", "", "repetir", "to repeat", "Bitte wiederholen Sie."],
+["das Wiederhören", "", "hasta luego (teléfono)", "goodbye (phone)", "Auf Wiederhören!"],
+["das Wiedersehen", "", "adiós, reencuentro", "goodbye, reunion", "Auf Wiedersehen!"],
+["wie viel", "", "cuánto", "how much", "Wie viel kostet das?"],
+["willkommen", "", "bienvenido", "welcome", "Willkommen zu Hause!"],
+["der Wind", "Winde", "el viento", "wind", "Der Wind ist stark."],
+["wir", "", "nosotros", "we", "Wir sind da."],
+["wissen", "", "saber", "to know (a fact)", "Ich weiß es nicht."],
+["wo", "", "dónde", "where", "Wo bist du?"],
+["woher", "", "de dónde", "where from", "Woher kommst du?"],
+["wohin", "", "adónde", "where to", "Wohin gehst du?"],
+["wohnen", "", "vivir (residir)", "to live (reside)", "Wo wohnst du?"],
+["die Wohnung", "Wohnungen", "el departamento", "flat", "Unsere Wohnung ist klein."],
+["wollen", "", "querer", "to want", "Was willst du?"],
+["das Wort", "Wörter", "la palabra", "word", "Ein neues Wort."],
+["wunderbar", "", "maravilloso", "wonderful", "Das ist wunderbar!"],
+["zahlen", "", "pagar", "to pay", "Zahlen, bitte."],
+["die Zeit", "Zeiten", "el tiempo", "time", "Hast du Zeit?"],
+["zurzeit", "", "por ahora", "at the moment", "Zurzeit arbeite ich viel."],
+["die Zeitung", "Zeitungen", "el diario", "newspaper", "Wo ist die Zeitung?"],
+["die Zigarette", "Zigaretten", "el cigarrillo", "cigarette", "Keine Zigaretten, bitte."],
+["das Zimmer", "Zimmer", "la habitación", "room", "Mein Zimmer ist warm."],
+["der Zoll", "Zölle", "la aduana", "customs", "Am Zoll warten."],
+["zu", "", "a, hacia; demasiado", "to; too", "Das ist zu heiß."],
+["zufrieden", "", "satisfecho", "satisfied", "Ich bin zufrieden."],
+["der Zug", "Züge", "el tren", "train", "Der Zug ist pünktlich."],
+["zurück", "", "de vuelta", "back", "Bin gleich zurück."],
+["zusammen", "", "juntos", "together", "Wir kochen zusammen."],
+["zwischen", "", "entre", "between", "Zwischen acht und neun."]];
+const GROUPS=[
+["Números", [["eins", "1"], ["zwei", "2"], ["drei", "3"], ["vier", "4"], ["fünf", "5"], ["sechs", "6"], ["sieben", "7"], ["acht", "8"], ["neun", "9"], ["zehn", "10"], ["elf", "11"], ["zwölf", "12"], ["dreizehn", "13"], ["vierzehn", "14"], ["fünfzehn", "15"], ["sechzehn", "16"], ["siebzehn", "17"], ["achtzehn", "18"], ["neunzehn", "19"], ["zwanzig", "20"], ["einundzwanzig", "21"], ["dreißig", "30"], ["vierzig", "40"], ["fünfzig", "50"], ["sechzig", "60"], ["siebzig", "70"], ["achtzig", "80"], ["neunzig", "90"], ["hundert", "100"], ["tausend", "1000"], ["die Million", "un millón / a million"]]],
+["Días", [["der Montag", "lunes / Monday"], ["der Dienstag", "martes / Tuesday"], ["der Mittwoch", "miércoles / Wednesday"], ["der Donnerstag", "jueves / Thursday"], ["der Freitag", "viernes / Friday"], ["der Samstag", "sábado / Saturday"], ["der Sonntag", "domingo / Sunday"], ["das Wochenende", "fin de semana / weekend"]]],
+["Momentos del día", [["der Tag", "día / day"], ["der Morgen", "mañana / morning"], ["der Vormittag", "media mañana / late morning"], ["der Mittag", "mediodía / noon"], ["der Nachmittag", "tarde / afternoon"], ["der Abend", "tarde-noche / evening"], ["die Nacht", "noche / night"]]],
+["Medidas de tiempo", [["die Sekunde", "segundo / second"], ["die Minute", "minuto / minute"], ["die Stunde", "hora / hour"], ["die Woche", "semana / week"], ["der Monat", "mes / month"], ["das Jahr", "año / year"]]],
+["Meses", [["der Januar", "enero / January"], ["der Februar", "febrero / February"], ["der März", "marzo / March"], ["der April", "abril / April"], ["der Mai", "mayo / May"], ["der Juni", "junio / June"], ["der Juli", "julio / July"], ["der August", "agosto / August"], ["der September", "septiembre / September"], ["der Oktober", "octubre / October"], ["der November", "noviembre / November"], ["der Dezember", "diciembre / December"]]],
+["Estaciones", [["der Frühling", "primavera / spring"], ["der Sommer", "verano / summer"], ["der Herbst", "otoño / autumn"], ["der Winter", "invierno / winter"]]],
+["Colores", [["schwarz", "negro / black"], ["weiß", "blanco / white"], ["grau", "gris / gray"], ["rot", "rojo / red"], ["blau", "azul / blue"], ["gelb", "amarillo / yellow"], ["grün", "verde / green"], ["braun", "café, marrón / brown"]]],
+["Puntos cardinales", [["der Norden", "norte / north"], ["der Süden", "sur / south"], ["der Westen", "oeste / west"], ["der Osten", "este / east"]]]];
+const PR={"ja": "yáa", "Jahr": "yáar", "jetzt": "yétst", "gehen": "guéeen", "gern": "guérn", "Zeit": "tsáit", "zehn": "tséen", "Zug": "tsúuk", "Zimmer": "tsíma", "bezahlen": "betsáalen", "Haus": "háus", "haben": "háaben", "heute": "hóite", "sehr": "séer", "wir": "víir", "vier": "fíir", "Wasser": "vása", "Vater": "fáata", "Wein": "váin", "Bein": "báin", "nein": "náin", "Wien": "víin", "Häuser": "hóisa", "für": "fǘür", "über": "ǘüba", "Tschüss": "tshǘs", "Bruder": "brúuda", "Brüder": "brǘüda", "müde": "mǘüde", "schon": "shóon", "schön": "shö́ön", "hören": "hö́ören", "möchte": "mö́hjte", "zwölf": "tsvö́lf", "ich": "íhj", "nicht": "níhjt", "Milch": "mílhj", "Kirche": "kírhje", "Kirsche": "kírshe", "auch": "áuj", "Buch": "búuj", "Nacht": "nájt", "machen": "májen", "Kuchen": "kújen", "Schule": "shúule", "Stadt": "shtát", "Straße": "shtráase", "sprechen": "shpréhjen", "spät": "shpéet", "Staat": "shtáat", "Miete": "míite", "Mitte": "míte", "Ofen": "óofen", "offen": "ófen", "Mutter": "múta", "hier": "híir", "Uhr": "úur", "rot": "róot", "Tag": "táak", "und": "únt", "Geld": "guélt", "halb": "hálp", "Abend": "áabent", "Alles klar.": "áles kláar.", "Genau.": "guenáu.", "Echt?": "éhjt?", "Keine Ahnung.": "káine áanung.", "Kein Problem.": "káin proobléem.", "Warte mal.": "várte máal.", "Schau mal!": "sháu máal!", "Ja, gern.": "yáa, guérn.", "Nein, danke.": "náin, dángke.", "Vielleicht.": "filáihjt.", "Natürlich!": "naatǘürlihj!", "Das stimmt.": "das shtímt.", "Schade!": "sháade!", "Super!": "súupa!", "Wie schön!": "vii shö́ön!", "Oh je!": "óo yee!", "Na und?": "náa únt?", "Ist schon gut.": "ist shoon gúut.", "Mal sehen.": "máal séeen.", "Von mir aus.": "fon miir áus.", "Stimmt's?": "shtímts?", "Guten Morgen! Hast du gut geschlafen?": "gúuten mórguen! hast duu gúut gueshláafen?", "Möchtest du einen Kaffee?": "mö́hjtest duu ainen káfee?", "Ich bin noch müde.": "ihj bin noj mǘüde.", "Wie war dein Tag?": "vii vaar dain táak?", "Ich gehe ins Bett.": "ihj guéee ins bét.", "Gute Nacht, schlaf gut!": "gúute nájt, shláaf gúut!", "Aufstehen, es ist schon spät!": "áufshteeen, esist shoon shpéet!", "Noch fünf Minuten.": "noj fǘnf miinúuten.", "Ich gehe duschen.": "ihj guéee dúushen.", "Wann musst du los?": "ván múst duu lóos?", "Hast du den Wecker gestellt?": "hast duu deen véka gueshtélt?", "Ich habe schlecht geschlafen.": "ihj haabe shléhjt gueshláafen.", "Träum was Schönes.": "tréeum vás shö́önes.", "Machst du das Licht aus?": "májst duu das líhjt áus?", "Was hast du heute vor?": "vás hast duu hóite fór?", "Hab einen schönen Tag!": "háap ainen shö́önen táak!", "Bis heute Abend.": "bis hóite áabent.", "Hast du Hunger?": "hast duu húnga?", "Was essen wir heute?": "vás ésen viir hóite?", "Das Essen ist fertig!": "das ésen ist fértihj!", "Das schmeckt sehr gut.": "das shmékt séer gúut.", "Ich bin satt.": "ihj bin sát.", "Kannst du mir das Salz geben?": "kanst duu miir das sálts guéeben?", "Möchtest du noch etwas?": "mö́hjtest duu noj étvaas?", "Nein danke, das reicht.": "náin dángke, das ráihjt.", "Kochst du oder koche ich?": "kójst duu ooda kóje ihj?", "Deck bitte den Tisch.": "dék bíte deen tísh.", "Was möchtest du trinken?": "vás mö́hjtest duu tríngken?", "Der Kaffee ist fertig.": "der káfee ist fértihj.", "Vorsicht, das ist heiß!": "fóorsihjt, das ist háis!", "Da fehlt noch Salz.": "daa féelt noj sálts.", "Wir haben keine Milch mehr.": "viir haaben káine mílhj méer.", "Ich habe Durst.": "ihj haabe dúurst.", "Sollen wir etwas bestellen?": "solen viir étvaas beshtélen?", "Lass es dir schmecken!": "lás es diir shméken!", "Prost!": "próst!", "Ist noch Kaffee da?": "ist noj káfee dáa?", "Ich habe keinen Hunger.": "ihj haabe káinen húnga.", "Probier mal!": "proobíir máal!", "Ich spüle ab.": "ihj shpǘüle áp.", "Kannst du mir helfen?": "kanst duu miir hélfen?", "Wo ist mein Handy?": "voo ist main héndii?", "Ich komme gleich.": "ihj kóme gláihj.", "Einen Moment, bitte.": "ainen moomént, bíte.", "Kannst du die Tür zumachen?": "kanst duu dii tǘür tsuumájen?", "Ich habe es vergessen.": "ihj haabe es ferguésen.", "Kannst du den Müll rausbringen?": "kanst duu deen mǘl ráusbringuen?", "Wer ist dran mit Abwaschen?": "véer ist dráan mit ápvashen?", "Hast du den Schlüssel?": "hast duu deen shlǘsel?", "Wo sind meine Schuhe?": "voo sint maine shúue?", "Ich räume auf.": "ihj róime áuf.", "Die Wäsche ist fertig.": "dii véshe ist fértihj.", "Kannst du staubsaugen?": "kanst duu shtáubsauguen?", "Mach bitte das Fenster zu.": "máj bíte das fénsta tsúu.", "Hast du die Tür abgeschlossen?": "hast duu dii tǘür ápgueshlosen?", "Es klingelt.": "es klínguelt.", "Ich bin im Bad.": "ihj bin im báat.", "Leg es auf den Tisch.": "léek es auf deen tísh.", "Der Akku ist leer.": "der ákuu ist léer.", "Das Internet geht nicht.": "das íntanet guéet níhjt.", "Was suchst du?": "vás súujst duu?", "Wo ist die Fernbedienung?": "voo ist dii férnbeediinung?", "Kannst du leiser machen?": "kanst duu láisa májen?", "Ich muss noch arbeiten.": "ihj mús noj árbaiten.", "Hast du die Pflanzen gegossen?": "hast duu dii pflántsen guegósen?", "Bist du fertig?": "bist duu fértihj?", "Los geht's!": "lóos guéets!", "Ich bin unterwegs.": "ihj bin untavéks.", "Brauchen wir noch etwas?": "bráujen viir noj étvaas?", "Was machen wir am Wochenende?": "vás májen viir am vójenende?", "Wie spät ist es?": "vii shpéet ist es?", "Soll ich etwas einkaufen?": "sol ihj étvaas áinkaufen?", "Schreib mir, wenn du da bist.": "shráip míir, vén duu daa bist.", "Wohin gehst du?": "voohíin guéest duu?", "Wann kommst du zurück?": "ván kómst duu tsuurǘk?", "Ich bin gleich zurück.": "ihj bin gláihj tsuurǘk.", "Beeil dich!": "beáil díhj!", "Wir sind spät dran.": "viir sint shpéet dráan.", "Hast du Lust spazieren zu gehen?": "hast duu lúst shpatsíiren tsuu guéeen?", "Was möchtest du heute machen?": "vás mö́hjtest duu hóite májen?", "Das klingt gut.": "das klíngt gúut.", "Lieber morgen.": "líiba mórguen.", "Nimm eine Jacke mit.": "ním aine yáke mít.", "Es regnet schon wieder.": "es régnet shoon víida.", "Fährst du oder ich?": "féerst duu ooda ihj?", "Wann treffen wir uns?": "ván tréfen viir úns?", "Hast du alles?": "hast duu áles?", "Ich habe keine Lust.": "ihj haabe káine lúst.", "Ich liebe dich.": "ihj líibe díhj.", "Du fehlst mir.": "duu féelst míir.", "Alles gut?": "áles gúut?", "Es tut mir leid.": "es túut miir láit.", "Danke, das ist lieb von dir.": "dángke, das ist líip fon díir.", "Viel Spaß!": "fíil shpáas!", "Wie geht's dir?": "vii guéets díir?", "Mir ist kalt.": "miir ist kált.", "Pass auf dich auf.": "pás auf dihj áuf.", "Du bist süß.": "duu bist sǘüs.", "Komm her.": "kóm héer.", "Gib mir einen Kuss.": "guíip miir ainen kús.", "Du siehst toll aus.": "duu síist tól áus.", "Ich bin so froh, dass du da bist.": "ihj bin soo fróo, das duu dáa bist.", "Ich bin stolz auf dich.": "ihj bin shtólts auf díhj.", "Du hast recht.": "duu hast réhjt.", "Sei mir nicht böse.": "sái miir níhjt bö́öse.", "Ich habe das nicht so gemeint.": "ihj haabe das níhjt soo guemáint.", "Ich hab dich lieb.": "ihj háap dihj líip.", "Ich denke an dich.": "ihj déngke an díhj.", "Wie kann ich dir helfen?": "vii kan ihj diir hélfen?", "Erzähl mal!": "ertséel máal!", "Mir ist warm.": "miir ist várm.", "Ich bin gestresst.": "ihj bin gueshtrést.", "Ich brauche eine Pause.": "ihj bráuje aine páuse.", "Mir geht es nicht gut.": "miir guéet es níhjt gúut.", "Ich habe Kopfschmerzen.": "ihj haabe kópfshmatsen.", "Mein Bauch tut weh.": "main báuj túut vée.", "Gute Besserung!": "gúute béserung!", "Brauchst du eine Tablette?": "bráujst duu aine táblete?", "Ruh dich aus.": "rúu dihj áus.", "Ich freue mich!": "ihj fróie mihj!", "Das nervt.": "das nérft.", "Mir ist langweilig.": "miir ist lángvailihj.", "Ich bin erschöpft.": "ihj bin ershö́pft.", "Ich habe gute Laune.": "ihj haabe gúute láune.", "Brauchen wir Brot?": "bráujen viir bróot?", "Was kostet das?": "vás kóstet das?", "Das ist zu teuer.": "das ist tsuu tóia.", "Kann ich mit Karte zahlen?": "kan ihj mit kárte tsáalen?", "Haben Sie eine Tüte?": "haaben sii aine tǘüte?", "Ich schaue nur, danke.": "ihj sháue núur, dángke.", "Wo finde ich die Eier?": "voo fínde ihj dii áia?", "Das war's, danke.": "das várs, dángke.", "Ich gehe einkaufen.": "ihj guéee áinkaufen.", "Steht das auf der Liste?": "shtéet das auf der líste?", "Schön, dass ihr da seid!": "shö́ön, das iir daa sáit!", "Kommt rein!": "kómt ráin!", "Fühlt euch wie zu Hause.": "fǘült oihj vii tsuu háuse.", "Wie geht es deinen Eltern?": "vii guéet es dainen éltan?", "Schöne Grüße an alle.": "shö́öne grǘüse an ále.", "Alles Gute zum Geburtstag!": "áles gúute tsum guebtstáak!", "Frohe Weihnachten!": "fróoe váihnajten!", "Guten Rutsch ins neue Jahr!": "gúuten rútsh ins nóie yáar!", "Vielen Dank für alles.": "fíilen dángk füür áles.", "Kommt gut nach Hause!": "kómt gúut naaj háuse!", "Möchtet ihr etwas trinken?": "mö́hjtet iir étvaas tríngken?", "Bleibt doch noch!": "bláipt doj noj!", "Wir haben euch vermisst.": "viir haaben oihj fermíst.", "Ruf mich an.": "rúuf mihj án.", "Ich rufe dich später an.": "ihj rúufe dihj shpéeta án.", "Ich kann gerade nicht.": "ihj kan gueráade níhjt.", "Ich höre dich schlecht.": "ihj hö́öre dihj shléhjt.", "Schick mir ein Foto.": "shík miir ain fóotoo.", "Wo bist du?": "vóo bist duu?", "Ich bin schon da.": "ihj bin shoon dáa.", "Es dauert noch zehn Minuten.": "es dáuat noj tséen miinúuten.", "Bist du noch da?": "bist duu noj dáa?", "Melde dich!": "mélde díhj!", "Entschuldigung, wo ist die Toilette?": "entshúldigung, voo ist dii tóoiilete?", "Wo ist der Bahnhof?": "voo ist der báanhoof?", "Ist hier noch frei?": "ist híir noj frái?", "Wann kommt der Bus?": "ván kómt der bús?", "Wir steigen hier aus.": "viir shtáiguen híir áus.", "Die Rechnung, bitte.": "dii réhjnung, bíte.", "Ich hätte gern einen Kaffee.": "ihj hete guérn ainen káfee.", "Können Sie mir helfen?": "könen sii miir hélfen?", "Entschuldigung!": "entshúldigung!", "Kein Stress.": "káin shtrés.", "Wie komme ich zum Zentrum?": "vii kóme ihj tsum tséntrum?", "Wie bitte?": "vii bíte?", "Noch einmal, bitte.": "noj áinmaal, bíte.", "Langsamer, bitte.": "lángsaama, bíte.", "Was bedeutet das?": "vás bedóitet das?", "Wie sagt man das auf Deutsch?": "vii sáakt man das auf dóitsh?", "Ich verstehe nicht.": "ihj fershtéee níhjt.", "Was hast du gesagt?": "vás hast duu guesáakt?", "Kannst du das wiederholen?": "kanst duu das viidahóolen?", "Wie heißt das?": "vii háist das?", "Ist das richtig?": "ist das ríhjtihj?", "Ich lerne noch.": "ihj lérne noj.", "Sprich bitte Deutsch mit mir.": "shpríhj bíte dóitsh mit míir.", "eins": "áins", "zwei": "tsvái", "drei": "drái", "fünf": "fǘnf", "sechs": "séks", "sieben": "síiben", "acht": "ájt", "neun": "nóin", "elf": "élf", "dreizehn": "dráitseen", "vierzehn": "fíirtseen", "fünfzehn": "fǘnftseen", "sechzehn": "séhjtseen", "siebzehn": "síiptseen", "achtzehn": "ájtseen", "neunzehn": "nóintseen", "zwanzig": "tsvántsihj", "einundzwanzig": "áinunttsvantsihj", "dreißig": "dráisihj", "vierzig": "fíirtsihj", "fünfzig": "fǘnftsihj", "sechzig": "séhjtsihj", "siebzig": "síiptsihj", "achtzig": "ájtsihj", "neunzig": "nóintsihj", "hundert": "húndat", "tausend": "táusent", "die Million": "dii milyóon", "der Montag": "der móontaak", "der Dienstag": "der díinstaak", "der Mittwoch": "der mítvoj", "der Donnerstag": "der dónastaak", "der Freitag": "der fráitaak", "der Samstag": "der sámstaak", "der Sonntag": "der sóntaak", "das Wochenende": "das vójenende", "der Tag": "der táak", "der Morgen": "der mórguen", "der Vormittag": "der fóormitaak", "der Mittag": "der mítaak", "der Nachmittag": "der nájmitaak", "der Abend": "der áabent", "die Nacht": "dii nájt", "die Sekunde": "dii seekúnde", "die Minute": "dii miinúute", "die Stunde": "dii shtúnde", "die Woche": "dii vóje", "der Monat": "der móonaat", "das Jahr": "das yáar", "der Januar": "der yánuuaar", "der Februar": "der fébruuaar", "der März": "der mérts", "der April": "der apríil", "der Mai": "der mái", "der Juni": "der yúunii", "der Juli": "der yúulii", "der August": "der áugust", "der September": "der septémba", "der Oktober": "der októoba", "der November": "der noovémba", "der Dezember": "der deetsémba", "der Frühling": "der frǘüling", "der Sommer": "der sóma", "der Herbst": "der hérpst", "der Winter": "der vínta", "schwarz": "shvárts", "weiß": "váis", "grau": "gráu", "blau": "bláu", "gelb": "guélp", "grün": "grǘün", "braun": "bráun", "der Norden": "der nórden", "der Süden": "der sǘüden", "der Westen": "der vésten", "der Osten": "der ósten", "aber": "áaba", "Klein, aber schön.": "kláin, aaba shö́ön.", "abfahren": "ápfaaren", "Wir fahren um acht ab.": "viir fáaren um ájt áp.", "die Abfahrt": "dii ápfaart", "Die Abfahrt ist um neun.": "dii ápfaart ist um nóin.", "abgeben": "ápgueeben", "Ich gebe den Schlüssel ab.": "ihj guéebe deen shlǘsel áp.", "abholen": "áphoolen", "Ich hole dich ab.": "ihj hóole dihj áp.", "der Absender": "der ápsenda", "Wer ist der Absender?": "véer ist der ápsenda?", "Achtung": "ájtung", "Achtung, die Stufe!": "ájtung, dii shtúufe!", "die Adresse": "dii adrése", "Wie ist deine Adresse?": "vii ist daine adrése?", "alle": "ále", "Sind alle da?": "sint ále dáa?", "allein": "aláin", "Ich bin heute allein.": "ihj bin hóite aláin.", "also": "álsoo", "Also, los geht's!": "álsoo, lóos guéets!", "alt": "ált", "Wie alt bist du?": "vii ált bist duu?", "das Alter": "das álta", "Alter ist nur eine Zahl.": "álta ist núur aine tsáal.", "an": "án", "Wir treffen uns am Bahnhof.": "viir tréfen uns am báanhoof.", "anbieten": "ánbiiten", "Was darf ich dir anbieten?": "vás dárf ihj diir ánbiiten?", "das Angebot": "das ángueboot", "Der Käse ist im Angebot.": "der kéese ist im ángueboot.", "ander-": "ándera", "Ich nehme die andere Tasse.": "ihj néeme dii ándere táse.", "anfangen": "ánfanguen", "Der Film fängt an.": "der fílm féngt án.", "der Anfang": "der ánfang", "Am Anfang ist alles neu.": "am ánfang ist áles nói.", "anklicken": "ánkliken", "Klick den Link an.": "klík deen língk án.", "ankommen": "ánkomen", "Wann kommst du an?": "ván kómst duu án?", "die Ankunft": "dii ánkunft", "Die Ankunft ist um zwei.": "dii ánkunft ist um tsvái.", "ankreuzen": "ánkroitsen", "Bitte kreuzen Sie „ja“ an.": "bíte króitsen sii yáa án.", "anmachen": "ánmajen", "Mach bitte das Licht an.": "máj bíte das líhjt án.", "sich anmelden": "sihj ánmelden", "Ich melde mich zum Kurs an.": "ihj mélde mihj tsum kúurs án.", "die Anmeldung": "dii ánmeldung", "Die Anmeldung ist online.": "dii ánmeldung ist ónlain.", "die Anrede": "dii ánreede", "Die Anrede ist „Frau“.": "dii ánreede ist fráu.", "anrufen": "ánruufen", "Ich rufe dich morgen an.": "ihj rúufe dihj mórguen án.", "der Anruf": "der ánruuf", "Danke für deinen Anruf.": "dángke füür dainen ánruuf.", "der Anrufbeantworter": "der ánrufbeeantvorta", "Sprich auf den Anrufbeantworter.": "shpríhj auf deen ánrufbeeantvorta.", "die Ansage": "dii ánsaague", "Hast du die Ansage gehört?": "hast duu dii ánsaague guehö́rt?", "der Anschluss": "der ánshlus", "Der Zug hat Anschluss nach Köln.": "der tsúuk hat ánshlus naaj kö́ln.", "an sein": "án sain", "Der Herd ist noch an.": "der héert ist noj án.", "antworten": "ántvorten", "Antworte mir bitte.": "ántvorte miir bíte.", "die Antwort": "dii ántvort", "Die Antwort ist nein.": "dii ántvort ist náin.", "die Anzeige": "dii ántsaigue", "Ich lese die Anzeige.": "ihj léese dii ántsaigue.", "sich anziehen": "sihj ántsiien", "Zieh dich warm an.": "tsíi dihj várm án.", "das Apartment": "das apartmént", "Das Apartment ist klein.": "das apartmént ist kláin.", "der Apfel": "der ápfel", "Der Apfel ist süß.": "der ápfel ist sǘüs.", "der Appetit": "der apeetít", "Guten Appetit!": "gúuten apeetít!", "arbeiten": "árbaiten", "Ich arbeite heute zu Hause.": "ihj árbaite hóite tsuu háuse.", "die Arbeit": "dii árbait", "Ich gehe zur Arbeit.": "ihj guéee tsuur árbait.", "arbeitslos": "árbaitsloos", "Er ist arbeitslos.": "er ist árbaitsloos.", "der Arbeitsplatz": "der árbaitsplats", "Mein Arbeitsplatz ist schön.": "main árbaitsplats ist shö́ön.", "der Arm": "der árm", "Mein Arm tut weh.": "main árm túut vée.", "der Arzt": "der ártst", "Du musst zum Arzt.": "duu múst tsum ártst.", "Ich auch!": "ihj áuj!", "auf": "áuf", "Das Buch liegt auf dem Tisch.": "das búuj líikt auf deem tísh.", "die Aufgabe": "dii áufgaabe", "Die Aufgabe ist leicht.": "dii áufgaabe ist láihjt.", "aufhören": "áufhöören", "Hör auf damit!": "hö́ör auf daamít!", "auf sein": "áuf sain", "Ist der Laden noch auf?": "ist der láaden noj áuf?", "aufstehen": "áufshteeen", "Ich stehe um sieben auf.": "ihj shtéee um síiben áuf.", "der Aufzug": "der áuftsuuk", "Der Aufzug ist kaputt.": "der áuftsuuk ist káput.", "das Auge": "das áugue", "Du hast schöne Augen.": "duu hast shö́öne áuguen.", "aus": "áus", "Ich komme aus Chile.": "ihj kóme aus shíile.", "der Ausflug": "der áusfluuk", "Wir machen einen Ausflug.": "viir májen ainen áusfluuk.", "ausfüllen": "áusfülen", "Füll das Formular aus.": "fǘl das formuuláar áus.", "der Ausgang": "der áusgang", "Wo ist der Ausgang?": "voo ist der áusgang?", "die Auskunft": "dii áuskunft", "Ich brauche eine Auskunft.": "ihj bráuje aine áuskunft.", "das Ausland": "das áuslant", "Er lebt im Ausland.": "er léept im áuslant.", "der Ausländer": "der áuslenda", "In Berlin leben viele Ausländer.": "in berlíin léeben fíile áuslenda.", "ausländisch": "áuslendish", "Er hat einen ausländischen Pass.": "er hat ainen áuslendishen pás.", "ausmachen": "áusmajen", "Mach bitte den Fernseher aus.": "máj bíte deen férnseea áus.", "die Aussage": "dii áussaague", "Die Aussage ist richtig.": "dii áussaague ist ríhjtihj.", "aussehen": "áusseeen", "Du siehst gut aus.": "duu síist gúut áus.", "aus sein": "áus sain", "Die Schule ist aus.": "dii shúule ist áus.", "aussteigen": "áusshtaiguen", "der Ausweis": "der áusvais", "Hast du deinen Ausweis?": "hast duu dainen áusvais?", "sich ausziehen": "sihj áustsiien", "Die Kinder ziehen sich aus.": "dii kínda tsíien sihj áus.", "das Auto": "das áutoo", "Das Auto ist neu.": "das áutoo ist nói.", "die Autobahn": "dii áutoobaan", "Auf der Autobahn ist Stau.": "auf der áutoobaan ist shtáu.", "der Automat": "der autoomáat", "Der Automat ist kaputt.": "der autoomáat ist káput.", "automatisch": "autoomáatish", "Die Tür geht automatisch auf.": "dii tǘür guéet autoomáatish áuf.", "das Baby": "das béibi", "Das Baby schläft.": "das béibi shléft.", "die Bäckerei": "dii bekeerái", "Die Bäckerei ist um die Ecke.": "dii bekeerái ist um dii éke.", "das Bad": "das báat", "baden": "báaden", "Heute bade ich.": "hóite báade ihj.", "die Bahn": "dii báan", "Ich fahre mit der Bahn.": "ihj fáare mit der báan.", "der Bahnhof": "der báanhoof", "der Bahnsteig": "der báanstaik", "Der Zug steht am Bahnsteig zwei.": "der tsúuk shtéet am báanstaik tsvái.", "bald": "bált", "Bis bald!": "bis bált!", "der Balkon": "der balkóon", "Wir frühstücken auf dem Balkon.": "viir frǘüshtüken auf deem balkóon.", "die Banane": "dii banáane", "Die Banane ist gelb.": "dii banáane ist guélp.", "die Bank": "dii bángk", "Ich muss zur Bank.": "ihj mús tsuur bángk.", "bar": "báar", "Ich zahle bar.": "ihj tsáale báar.", "der Bauch": "der báuj", "der Baum": "der báum", "Der Baum ist hoch.": "der báum ist hóoj.", "der Beamte": "der beámte", "Der Beamte hilft mir.": "der beámte hílft míir.", "bedeuten": "bedóiten", "beginnen": "beguínen", "Der Kurs beginnt heute.": "der kúurs beguínt hóite.", "bei": "bái", "Ich bin bei meiner Mutter.": "ihj bin bai maina múta.", "beide": "báide", "Wir kommen beide.": "viir kómen báide.", "das Bein": "das báin", "Mein Bein tut weh.": "main báin túut vée.", "das Beispiel": "das báishpiil", "Gib mir ein Beispiel.": "guíip miir ain báishpiil.", "zum Beispiel": "tsum báishpiil", "Obst, zum Beispiel Äpfel.": "óopst, tsum báishpiil épfel.", "bekannt": "bekánt", "Das Lied ist bekannt.": "das líit ist bekánt.", "der Bekannte": "der bekánte", "Er ist ein Bekannter von mir.": "er ist ain bekánta fon míir.", "bekommen": "bekómen", "Ich bekomme einen Brief.": "ihj bekóme ainen bríif.", "benutzen": "benútsen", "Darf ich dein Handy benutzen?": "dárf ihj dain héndii benútsen?", "der Beruf": "der berúuf", "Was bist du von Beruf?": "vás bist duu fon berúuf?", "besetzt": "besétst", "Das Bad ist besetzt.": "das báat ist besétst.", "besichtigen": "besíhjtiguen", "Wir besichtigen das Schloss.": "viir besíhjtiguen das shlós.", "besser": "bésa", "Heute geht es mir besser.": "hóite guéet es miir bésa.", "beste": "béste", "Du bist die Beste!": "duu bist dii béste!", "bestellen": "beshtélen", "Ich bestelle eine Pizza.": "ihj beshtéle aine pítsaa.", "besuchen": "besúujen", "Wir besuchen Oma.": "viir besúujen óomaa.", "das Bett": "das bét", "Ab ins Bett!": "ap ins bét!", "Ich möchte bezahlen.": "ihj mö́hjte betsáalen.", "das Bier": "das bíir", "Ein Bier, bitte.": "ain bíir, bíte.", "das Bild": "das bílt", "Das Bild ist schön.": "das bílt ist shö́ön.", "billig": "bílihj", "Das ist billig.": "das ist bílihj.", "die Birne": "dii bírne", "Die Birne ist weich.": "dii bírne ist váihj.", "bis": "bís", "Bis morgen!": "bis mórguen!", "bisschen": "bíshjen", "Ich spreche ein bisschen Deutsch.": "ihj shpréhje ain bíshjen dóitsh.", "bitte": "bíte", "Einen Kaffee, bitte.": "ainen káfee, bíte.", "die Bitte": "dii bíte", "Ich habe eine Bitte.": "ihj haabe aine bíte.", "bitten": "bíten", "Ich bitte dich um Hilfe.": "ihj bíte dihj um hílfe.", "bitter": "bíta", "Der Kaffee ist bitter.": "der káfee ist bíta.", "bleiben": "bláiben", "Bleib noch ein bisschen.": "bláip noj ain bíshjen.", "der Bleistift": "der bláistift", "Hast du einen Bleistift?": "hast duu ainen bláistift?", "der Blick": "der blík", "Der Blick ist herrlich.": "der blík ist hérlihj.", "die Blume": "dii blúme", "Die Blumen sind für dich.": "dii blúmen sint füür díhj.", "der Bogen": "der bóoguen", "Schreib auf den Bogen.": "shráip auf deen bóoguen.", "böse": "bö́öse", "Bist du böse auf mich?": "bist duu bö́öse auf mihj?", "brauchen": "bráujen", "Ich brauche Hilfe.": "ihj bráuje hílfe.", "breit": "bráit", "Die Straße ist breit.": "dii shtráase ist bráit.", "der Brief": "der bríif", "Ich schreibe einen Brief.": "ihj shráibe ainen bríif.", "die Briefmarke": "dii bríifmarke", "Ich brauche eine Briefmarke.": "ihj bráuje aine bríifmarke.", "bringen": "brínguen", "Bringst du mir Wasser?": "bríngst duu miir vása?", "das Brot": "das bróot", "Wir brauchen Brot.": "viir bráujen bróot.", "das Brötchen": "das brö́öthjen", "Ich hole Brötchen.": "ihj hóole brö́öthjen.", "der Bruder": "der brúuda", "Mein Bruder wohnt in Madrid.": "main brúuda vóont in madríit.", "das Buch": "das búuj", "Ich lese ein Buch.": "ihj léese ain búuj.", "der Buchstabe": "der búujshtaabe", "Der erste Buchstabe ist A.": "der éerste búujshtaabe ist áa.", "buchstabieren": "buujshtaabíiren", "Können Sie das buchstabieren?": "könen sii das buujshtaabíiren?", "der Bus": "der bús", "Der Bus kommt gleich.": "der bús kómt gláihj.", "die Butter": "dii búta", "Brot mit Butter.": "bróot mit búta.", "das Café": "das kafée", "Wir gehen ins Café.": "viir guéeen ins kafée.", "die CD": "dii tseedée", "Die CD ist alt.": "dii tseedée ist ált.", "der Chef": "der shéf", "Mein Chef ist nett.": "main shéf ist nét.", "circa": "kírkaa", "Circa zehn Minuten.": "kírkaa tséen miinúuten.", "der Computer": "der kompyúuta", "Der Computer ist langsam.": "der kompyúuta ist lángsaam.", "da": "dáa", "Da bist du ja!": "daa bist duu yáa!", "die Dame": "dii dáame", "Die Dame wartet.": "dii dáame vártet.", "daneben": "daanéeben", "Die Bank ist daneben.": "dii bángk ist daanéeben.", "danken": "dángken", "Ich danke dir.": "ihj dángke díir.", "der Dank": "der dángk", "Vielen Dank!": "fíilen dángk!", "danke": "dángke", "Danke schön!": "dángke shö́ön!", "dann": "dán", "Bis dann!": "bís dan!", "das Datum": "das dátuum", "Welches Datum ist heute?": "vélhjes dátuum ist hóite?", "dauern": "dáuan", "Wie lange dauert das?": "vii lángue dáuat das?", "dein": "dáin", "Ist das dein Handy?": "ist das dain héndii?", "denn": "dén", "Ich bleibe, denn es regnet.": "ihj bláibe, den es régnet.", "der, die, das": "dér, díi, dás", "der Mann, die Frau, das Kind": "der mán, dii fráu, das kínt", "dich": "díhj", "dies-": "díisa", "Dieses Haus ist alt.": "diises háus ist ált.", "dir": "díir", "Ich helfe dir.": "ihj hélfe díir.", "die Disco": "dii dískoo", "Gehen wir in die Disco?": "guéeen viir in dii dískoo?", "der Doktor": "der dóktoor", "Guten Tag, Herr Doktor.": "gúuten táak, hér dóktoor.", "das Doppelzimmer": "das dópeltsima", "Ein Doppelzimmer, bitte.": "ain dópeltsima, bíte.", "das Dorf": "das dórf", "Sie wohnt in einem Dorf.": "sii vóont in ainem dórf.", "dort": "dórt", "Der Bahnhof ist dort.": "der báanhoof ist dórt.", "draußen": "dráusen", "Draußen ist es kalt.": "dráusen ist es kált.", "drucken": "drúken", "Kannst du das drucken?": "kanst duu das drúken?", "der Drucker": "der drúka", "Der Drucker ist leer.": "der drúka ist léer.", "drücken": "drǘken", "Bitte hier drücken.": "bíte híir drǘken.", "durch": "dhj", "Wir gehen durch den Park.": "viir guéeen dhj deen párk.", "die Durchsage": "dii dhjsáague", "Hör auf die Durchsage.": "hö́ör auf dii dhjsáague.", "dürfen": "dǘrfen", "Darf ich rein?": "dárf ihj ráin?", "der Durst": "der dúurst", "sich duschen": "sihj dúushen", "Ich dusche mich schnell.": "ihj dúushe mihj shnél.", "die Dusche": "dii dúushe", "Die Dusche ist heiß.": "dii dúushe ist háis.", "die Ecke": "dii éke", "Der Laden ist um die Ecke.": "der láaden ist um dii éke.", "die Ehefrau": "dii éeefrau", "Das ist meine Ehefrau.": "das ist maine éeefrau.", "der Ehemann": "der éeeeman", "Mein Ehemann kocht.": "main éeeeman kójt.", "das Ei": "das ái", "Möchtest du ein Ei?": "mö́hjtest duu ain ái?", "eilig": "áilihj", "Ich habe es eilig.": "ihj haabe es áilihj.", "ein": "áin", "ein Hund, eine Katze": "ain húnt, aine kátse", "einfach": "áinfaj", "Das ist ganz einfach.": "das ist gants áinfaj.", "der Eingang": "der áingang", "Wo ist der Eingang?": "voo ist der áingang?", "einkaufen": "áinkaufen", "einladen": "áinlaaden", "Ich lade dich ein.": "ihj láade dihj áin.", "die Einladung": "dii áinladung", "Danke für die Einladung.": "dángke füür dii áinladung.", "einmal": "áinmaal", "einsteigen": "áinshtaiguen", "Bitte einsteigen!": "bíte áinshtaiguen!", "der Eintritt": "der áintrit", "Der Eintritt ist frei.": "der áintrit ist frái.", "das Einzelzimmer": "das áintseltsima", "Ich habe ein Einzelzimmer.": "ihj haabe ain áintseltsima.", "die Eltern": "dii éltan", "Meine Eltern kommen.": "maine éltan kómen.", "die E-Mail": "dii éeméil", "Ich schicke dir eine E-Mail.": "ihj shíke diir aine éeméil.", "der Empfänger": "der empfénga", "Wer ist der Empfänger?": "véer ist der empfénga?", "empfehlen": "empféelen", "Was empfehlen Sie?": "vás empféelen sii?", "enden": "énden", "Der Film endet um zehn.": "der fílm éndet um tséen.", "das Ende": "das énde", "Ende gut, alles gut.": "énde gúut, áles gúut.", "entschuldigen": "entshúldiguen", "Entschuldigen Sie, bitte.": "entshúldiguen sii, bíte.", "die Entschuldigung": "dii entshúldigung", "er": "ér", "Er ist hier.": "er ist híir.", "das Ergebnis": "das erguéebnis", "Das Ergebnis ist gut.": "das erguéebnis ist gúut.", "erklären": "erkléeren", "Kannst du mir das erklären?": "kanst duu miir das erkléeren?", "erlauben": "erláuben", "Das ist nicht erlaubt.": "das ist níhjt erláupt.", "der Erwachsene": "der ervájsene", "Zwei Erwachsene, bitte.": "tsvái ervájsene, bíte.", "erzählen": "ertséelen", "Erzähl mir alles!": "ertséel miir áles!", "es": "és", "Es ist spät.": "esist shpéet.", "essen": "ésen", "Wir essen um eins.": "viir ésen um áins.", "das Essen": "das ésen", "Das Essen ist fertig.": "das ésen ist fértihj.", "euer": "óia", "Ist das euer Auto?": "ist das óia áutoo?", "fahren": "fáaren", "Wir fahren nach Hause.": "viir fáaren naaj háuse.", "der Fahrer": "der fáara", "Der Fahrer ist nett.": "der fáara ist nét.", "die Fahrkarte": "dii fáarkarte", "Wo ist die Fahrkarte?": "voo ist dii fáarkarte?", "das Fahrrad": "das fáaraat", "Ich fahre Fahrrad.": "ihj fáare fáaraat.", "falsch": "fálsh", "Das ist falsch.": "das ist fálsh.", "die Familie": "dii famíilie", "Meine Familie ist groß.": "maine famíilie ist gróos.", "der Familienname": "der famíilienaame", "Wie ist Ihr Familienname?": "vii ist iir famíilienaame?", "der Familienstand": "der famíilienstant", "Familienstand: verheiratet.": "famíilienstant: ferhairáatet.", "die Farbe": "dii fárbe", "Welche Farbe magst du?": "vélhje fárbe máakst duu?", "das Fax": "das fáaks", "Schicken Sie ein Fax.": "shíken sii ain fáaks.", "der Feiertag": "der fáiataak", "Morgen ist Feiertag.": "mórguen ist fáiataak.", "feiern": "fáian", "Wir feiern heute!": "viir fáian hóite!", "fehlen": "féelen", "der Fehler": "der féela", "Fehler sind okay.": "féela sint óokei.", "fernsehen": "férnseeen", "Wir sehen heute fern.": "viir séeen hóite férn.", "fertig": "fértihj", "Ich bin fertig.": "ihj bin fértihj.", "das Feuer": "das fóia", "Das Feuer ist warm.": "das fóia ist várm.", "das Fieber": "das fíiba", "Du hast Fieber.": "duu hast fíiba.", "der Film": "der fílm", "Der Film war gut.": "der fílm vaar gúut.", "finden": "fínden", "Ich finde das schön.": "ihj fínde das shö́ön.", "die Firma": "dii fírmaa", "Die Firma ist groß.": "dii fírmaa ist gróos.", "der Fisch": "der físh", "Heute gibt es Fisch.": "hóite guíipt es físh.", "die Flasche": "dii fláshe", "Eine Flasche Wasser.": "aine fláshe vása.", "das Fleisch": "das fláish", "Ich esse wenig Fleisch.": "ihj ése véenihj fláish.", "fliegen": "flíiguen", "Wir fliegen nach Spanien.": "viir flíiguen naaj shpánien.", "abfliegen": "ápfliiguen", "Wir fliegen um sechs ab.": "viir flíiguen um séks áp.", "der Abflug": "der ápfluuk", "Der Abflug ist pünktlich.": "der ápfluuk ist pǘngktlihj.", "der Flughafen": "der flúughaafen", "Ich hole dich am Flughafen ab.": "ihj hóole dihj am flúughaafen áp.", "das Flugzeug": "das flúugtsoik", "Das Flugzeug ist voll.": "das flúugtsoik ist fól.", "das Formular": "das formuuláar", "Bitte das Formular ausfüllen.": "bíte das formuuláar áusfülen.", "das Foto": "das fóotoo", "Mach ein Foto!": "máj ain fóotoo!", "fragen": "fráaguen", "Darf ich etwas fragen?": "dárf ihj étvaas fráaguen?", "die Frage": "dii fráague", "Ich habe eine Frage.": "ihj haabe aine fráague.", "die Frau": "dii fráu", "Frau Meier ist hier.": "fráu máia ist híir.", "frei": "frái", "Ist hier frei?": "ist híir frái?", "die Freizeit": "dii fráitsait", "Was machst du in der Freizeit?": "vás májst duu in der fráitsait?", "fremd": "frémt", "Ich bin fremd hier.": "ihj bin frémt híir.", "sich freuen": "sihj fróien", "der Freund": "der fróint", "Er ist ein guter Freund.": "er ist ain gúuta fróint.", "früher": "frǘüa", "Früher war das anders.": "frǘüa vaar das ándas.", "frühstücken": "frǘüshtüken", "Wir frühstücken zusammen.": "viir frǘüshtüken tsuusámen.", "das Frühstück": "das frǘüshtük", "Das Frühstück ist fertig.": "das frǘüshtük ist fértihj.", "die Führung": "dii fǘürung", "Die Führung beginnt um elf.": "dii fǘürung beguínt um élf.", "Das ist für dich.": "das ist füür díhj.", "der Fuß": "der fúus", "Ich gehe zu Fuß.": "ihj guéee tsuu fúus.", "der Fußball": "der fúsbal", "Spielst du Fußball?": "shpíilst duu fúsbal?", "der Garten": "der gárten", "Die Kinder sind im Garten.": "dii kínda sint im gárten.", "der Gast": "der gást", "Wir haben Gäste.": "viir haaben guéste.", "geben": "guéeben", "Gib mir bitte das Salz.": "guíip miir bíte das sálts.", "geboren": "guebóoren", "Ich bin in Lima geboren.": "ihj bin in líimaa guebóoren.", "das Geburtsjahr": "das guebtsyáar", "Was ist dein Geburtsjahr?": "vás ist dain guebtsyáar?", "der Geburtsort": "der guebtsórt", "Geburtsort: Bogotá.": "guebtsórt: bóogootaa.", "der Geburtstag": "der guebtstáak", "gefallen": "guefálen", "Das gefällt mir.": "das guefélt míir.", "gegen": "guéeguen", "Ich komme gegen acht.": "ihj kóme gueeguen ájt.", "Wir gehen ins Kino.": "viir guéeen ins kíinoo.", "gehören": "guehö́ören", "Das gehört mir.": "das guehö́rt míir.", "das Geld": "das guélt", "Ich habe kein Geld dabei.": "ihj haabe káin guélt daabái.", "das Gemüse": "das guemǘüse", "Iss dein Gemüse.": "ís dain guemǘüse.", "das Gepäck": "das guepék", "Wo ist unser Gepäck?": "voo ist unsa guepék?", "gerade": "gueráade", "Ich koche gerade.": "ihj kóje gueráade.", "geradeaus": "guerádeeaus", "Immer geradeaus.": "íma guerádeeaus.", "Ich koche gern.": "ihj kóje guérn.", "das Geschäft": "das gueshéft", "Das Geschäft ist zu.": "das gueshéft ist tsúu.", "das Geschenk": "das gueshéngk", "Ein Geschenk für dich.": "ain gueshéngk füür díhj.", "die Geschwister": "dii gueshvísta", "Hast du Geschwister?": "hast duu gueshvísta?", "das Gespräch": "das gueshpréehj", "Das war ein gutes Gespräch.": "das vaar ain gúutes gueshpréehj.", "gestern": "guéstan", "Gestern war ich müde.": "guéstan vaar ihj mǘüde.", "gestorben": "gueshtórben", "Mein Opa ist gestorben.": "main óopaa ist gueshtórben.", "das Getränk": "das guetréngk", "Die Getränke sind kalt.": "dii guetréngke sint kált.", "das Gewicht": "das guevíhjt", "Das Gewicht ist okay.": "das guevíhjt ist óokei.", "gewinnen": "guevínen", "Wir gewinnen!": "viir guevínen!", "das Glas": "das gláas", "Ein Glas Wein, bitte.": "ain gláas váin, bíte.", "glauben": "gláuben", "Ich glaube dir.": "ihj gláube díir.", "gleich": "gláihj", "das Gleis": "das gláis", "Der Zug fährt von Gleis drei.": "der tsúuk féert fon gláis drái.", "das Glück": "das glǘk", "Viel Glück!": "fíil glǘk!", "glücklich": "glǘklihj", "Ich bin glücklich.": "ihj bin glǘklihj.", "der Glückwunsch": "der glǘkvunsh", "Herzlichen Glückwunsch!": "hértslihjen glǘkvunsh!", "der Grad": "der gráat", "Es sind zwanzig Grad.": "es sint tsvántsihj gráat.", "gratulieren": "gratuulíiren", "Ich gratuliere dir!": "ihj gratuulíire díir!", "grillen": "grílen", "Am Sonntag grillen wir.": "am sóntaak grílen viir.", "groß": "gróos", "Du bist aber groß!": "duu bist aaba gróos!", "die Größe": "dii grö́öse", "Welche Größe hast du?": "vélhje grö́öse hast duu?", "die Großeltern": "dii gróoseltan", "Die Großeltern sind da.": "dii gróoseltan sint dáa.", "die Großmutter": "dii gróosmuta", "Meine Großmutter ist 80.": "maine gróosmuta ist ájtsihj.", "der Großvater": "der gróosfaata", "Mein Großvater liest viel.": "main gróosfaata líist fíil.", "die Gruppe": "dii grúpe", "Die Gruppe wartet.": "dii grúpe vártet.", "der Gruß": "der grúus", "Viele Grüße!": "fíile grǘüse!", "gültig": "gǘltihj", "Das Ticket ist gültig.": "das tíket ist gǘltihj.", "günstig": "gǘnstihj", "Das ist sehr günstig.": "das ist séer gǘnstihj.", "gut": "gúut", "Sehr gut!": "séer gúut!", "das Haar": "das háar", "Deine Haare sind schön.": "daine háare sint shö́ön.", "Ich habe Zeit.": "ihj haabe tsáit.", "das Hähnchen": "das héenhjen", "Es gibt Hähnchen mit Reis.": "es guíipt héenhjen mit ráis.", "die Halbpension": "dii halppensyóon", "Wir buchen Halbpension.": "viir búujen halppensyóon.", "die Halle": "dii hále", "Wir warten in der Halle.": "viir várten in der hále.", "hallo": "háloo", "Hallo, wie geht's?": "háloo, vii guéets?", "halten": "hálten", "Halt das bitte.": "hált das bíte.", "die Haltestelle": "dii hálteshtele", "Die Haltestelle ist da.": "dii hálteshtele ist dáa.", "die Hand": "dii hánt", "Gib mir die Hand.": "guíip miir dii hánt.", "das Handy": "das héndii", "Mein Handy ist leer.": "main héndii ist léer.", "das Haus": "das háus", "Ich bin zu Hause.": "ihj bin tsuu háuse.", "die Hausaufgabe": "dii háusaufgaabe", "Ich mache Hausaufgaben.": "ihj máje háusaufgaaben.", "die Hausfrau": "dii háusfrau", "Sie ist Hausfrau.": "sii ist háusfrau.", "der Hausmann": "der háusman", "Er ist Hausmann.": "er ist háusman.", "die Heimat": "dii háimaat", "Chile ist meine Heimat.": "shíile ist maine háimaat.", "heiraten": "hairáaten", "Sie heiraten im Mai.": "sii hairáaten im mái.", "heißen": "háisen", "Ich heiße Ana.": "ihj háise anáa.", "helfen": "hélfen", "hell": "hél", "Das Zimmer ist hell.": "das tsíma ist hél.", "der Herd": "der héert", "Der Herd ist heiß.": "der héert ist háis.", "der Herr": "der hér", "Guten Tag, Herr Weber.": "gúuten táak, hér véeba.", "herzlich": "hértslihj", "Herzlich willkommen!": "hértslihj vilkómen!", "Heute ist Freitag.": "hóite ist fráitaak.", "Ich bin hier.": "ihj bin híir.", "die Hilfe": "dii hílfe", "Danke für die Hilfe.": "dángke füür dii hílfe.", "hinten": "hínten", "Das Bad ist hinten.": "das báat ist hínten.", "das Hobby": "das hóbii", "Kochen ist mein Hobby.": "kójen ist main hóbii.", "hoch": "hóoj", "Der Berg ist hoch.": "der bérk ist hóoj.", "die Hochzeit": "dii hóojtsait", "Die Hochzeit war schön.": "dii hóojtsait vaar shö́ön.", "holen": "hóolen", "Ich hole das Brot.": "ihj hóole das bróot.", "Hörst du mich?": "hö́örst duu mihj?", "das Hotel": "das hóotel", "Das Hotel ist gut.": "das hóotel ist gúut.", "der Hund": "der húnt", "Der Hund will raus.": "der húnt vil ráus.", "der Hunger": "der húnga", "Ich habe Hunger.": "ihj haabe húnga.", "Ich bin's.": "ihj bíins.", "ihr": "íir", "Wo seid ihr?": "voo sáit iir?", "ihm": "íim", "Ich helfe ihm.": "ihj hélfe íim.", "ihn": "íin", "Ich kenne ihn.": "ihj kéne íin.", "immer": "íma", "Ich liebe dich für immer.": "ihj líibe dihj füür íma.", "in": "ín", "Ich bin in der Küche.": "ihj bin in der kǘhje.", "die Information": "dii informatsyóon", "Danke für die Information.": "dángke füür dii informatsyóon.", "international": "intanatsyoonáal", "Das Team ist international.": "das tíim ist intanatsyoonáal.", "das Internet": "das íntanet", "die Jacke": "dii yáke", "Nimm deine Jacke mit.": "ním daine yáke mít.", "jed-": "yéeda", "Jeden Tag ein bisschen.": "yéeden táak ain bíshjen.", "Jetzt nicht.": "yetst níhjt.", "der Job": "der yób", "Ich habe einen neuen Job.": "ihj haabe ainen nóien yób.", "der Jugendliche": "der yúuguentlihje", "Die Jugendlichen lachen.": "dii yúuguentlihjen lájen.", "jung": "yúng", "Sie ist noch jung.": "sii ist noj yúng.", "der Junge": "der yúngue", "Der Junge spielt.": "der yúngue shpíilt.", "der Kaffee": "der káfee", "Kaffee ist fertig!": "káfee ist fértihj!", "kaputt": "káput", "Die Lampe ist kaputt.": "dii lámpe ist káput.", "die Karte": "dii kárte", "Die Karte, bitte.": "dii kárte, bíte.", "die Kreditkarte": "dii kréeditkarte", "Kann ich mit Kreditkarte zahlen?": "kan ihj mit kréeditkarte tsáalen?", "die Kartoffel": "dii kartófel", "Die Kartoffeln sind gar.": "dii kartófeln sint gáar.", "die Kasse": "dii káse", "Bitte an der Kasse zahlen.": "bíte an der káse tsáalen.", "kaufen": "káufen", "Ich kaufe Milch.": "ihj káufe mílhj.", "kein": "káin", "kennen": "kénen", "Kennst du ihn?": "kénst duu íin?", "kennenlernen": "kénenlanen", "Schön, dich kennenzulernen.": "shö́ön, dihj kénentsuulanen.", "das Kind": "das kínt", "Die Kinder schlafen.": "dii kínda shláafen.", "der Kindergarten": "der kíndagarten", "Er geht in den Kindergarten.": "er guéet in deen kíndagarten.", "das Kino": "das kíinoo", "Gehen wir ins Kino?": "guéeen viir ins kíinoo?", "der Kiosk": "der kíoosk", "Der Kiosk hat noch auf.": "der kíoosk hat noj áuf.", "klar": "kláar", "Ja, klar!": "yáa, kláar!", "die Klasse": "dii kláse", "Meine Klasse ist nett.": "maine kláse ist nét.", "die Kleidung": "dii kláidung", "Die Kleidung ist nass.": "dii kláidung ist nás.", "klein": "kláin", "Die Wohnung ist klein.": "dii vóonung ist kláin.", "kochen": "kójen", "Heute koche ich.": "hóite kóje ihj.", "der Koffer": "der kófa", "Der Koffer ist schwer.": "der kófa ist shvéer.", "der Kollege": "der koléegue", "Mein Kollege ist krank.": "main koléegue ist krángk.", "kommen": "kómen", "Komm her!": "kóm héer!", "können": "kö́nen", "Ich kann das.": "ihj kán das.", "das Konto": "das kóntoo", "Das Geld ist auf dem Konto.": "das guélt ist auf deem kóntoo.", "der Kopf": "der kópf", "Mein Kopf tut weh.": "main kópf túut vée.", "kosten": "kósten", "krank": "krángk", "Ich bin krank.": "ihj bin krángk.", "kriegen": "kríiguen", "Was kriegst du?": "vás kríikst duu?", "die Küche": "dii kǘhje", "Wir sind in der Küche.": "viir sint in der kǘhje.", "der Kuchen": "der kújen", "Der Kuchen ist lecker.": "der kújen ist léka.", "der Kugelschreiber": "der kúuguelshraiba", "Hast du einen Kugelschreiber?": "hast duu ainen kúuguelshraiba?", "der Kühlschrank": "der kǘülshrangk", "Die Milch ist im Kühlschrank.": "dii mílhj ist im kǘülshrangk.", "kulturell": "kultuurél", "Berlin ist kulturell interessant.": "berlíin ist kultuurél interesánt.", "sich kümmern": "sihj kǘman", "Ich kümmere mich darum.": "ihj kǘmere mihj daarúm.", "der Kunde": "der kúnde", "Der Kunde wartet.": "der kúnde vártet.", "der Kurs": "der kúurs", "Der Kurs ist gut.": "der kúurs ist gúut.", "kurz": "kts", "Ich bin kurz weg.": "ihj bin kts vék.", "lachen": "lájen", "Wir lachen viel.": "viir lájen fíil.", "der Laden": "der láaden", "Der Laden ist zu.": "der láaden ist tsúu.", "das Land": "das lánt", "Aus welchem Land kommst du?": "aus vélhjem lánt kómst duu?", "lang": "láng", "Der Tag war lang.": "der táak vaar láng.", "lange": "lángue", "Wie lange noch?": "vii lángue noj?", "langsam": "lángsaam", "laufen": "láufen", "Ich laufe im Park.": "ihj láufe im párk.", "laut": "láut", "Die Musik ist zu laut.": "dii muusíik ist tsuu láut.", "leben": "léeben", "Wir leben hier.": "viir léeben híir.", "das Leben": "das léeben", "Das Leben ist schön.": "das léeben ist shö́ön.", "die Lebensmittel": "dii léebensmitel", "Die Lebensmittel sind teuer.": "dii léebensmitel sint tóia.", "ledig": "léedihj", "Er ist ledig.": "er ist léedihj.", "legen": "léeguen", "der Lehrer": "der léera", "Der Lehrer ist geduldig.": "der léera ist guedúldihj.", "leicht": "láihjt", "Deutsch ist nicht leicht.": "dóitsh ist níhjt láihjt.", "leider": "láida", "Leider nicht.": "láida níhjt.", "leise": "láise", "Sei bitte leise.": "sái bíte láise.", "lernen": "lérnen", "Wir lernen Deutsch.": "viir lérnen dóitsh.", "lesen": "léesen", "Er liest die Zeitung.": "er líist dii tsáitung.", "letzt-": "létsta", "Letzte Woche war ich krank.": "létste vóje vaar ihj krángk.", "die Leute": "dii lóite", "Die Leute sind nett.": "dii lóite sint nét.", "das Licht": "das líhjt", "Das Licht ist an.": "das líhjt ist án.", "lieb": "líip", "Das ist lieb von dir.": "das ist líip fon díir.", "lieben": "líiben", "Wir lieben euch.": "viir líiben óihj.", "lieber": "líiba", "Ich trinke lieber Tee.": "ihj tríngke líiba tée.", "Lieblings-": "líiblings", "Mein Lieblingsessen ist Pizza.": "main líiblingsesen ist pítsaa.", "das Lied": "das líit", "Das Lied kenne ich.": "das líit kéne ihj.", "liegen": "líiguen", "Das Handy liegt hier.": "das héndii líikt híir.", "links": "língks", "Gehen Sie links.": "guéeen sii língks.", "der Lkw": "der elkaavée", "Der Lkw ist langsam.": "der elkaavée ist lángsaam.", "das Lokal": "das lookáal", "Das Lokal ist voll.": "das lookáal ist fól.", "die Lösung": "dii lö́ösung", "Ich habe eine Lösung.": "ihj haabe aine lö́ösung.", "lustig": "lústihj", "Das ist lustig.": "das ist lústihj.", "Was machst du?": "vás májst duu?", "das Mädchen": "das méedhjen", "Das Mädchen singt.": "das méedhjen síngt.", "man": "mán", "Wie sagt man das?": "vii sáakt man das?", "der Mann": "der mán", "Mein Mann arbeitet.": "main mán árbaitet.", "männlich": "ménlihj", "Geschlecht: männlich.": "gueshléhjt: ménlihj.", "die Maschine": "dii mashíine", "Die Maschine läuft.": "dii mashíine lóift.", "das Meer": "das méer", "Wir fahren ans Meer.": "viir fáaren ans méer.", "mehr": "méer", "Möchtest du mehr?": "mö́hjtest duu méer?", "mein": "máin", "mein Schatz": "main sháts", "meist-": "dii máisten", "Die meisten schlafen.": "dii máisten shláafen.", "der Mensch": "der ménsh", "Du bist ein guter Mensch.": "duu bist ain gúuta ménsh.", "mieten": "míiten", "Wir mieten ein Auto.": "viir míiten ain áutoo.", "die Miete": "dii míite", "Die Miete ist hoch.": "dii míite ist hóoj.", "die Milch": "dii mílhj", "Kaffee mit Milch?": "káfee mit mílhj?", "mit": "mít", "Kommst du mit?": "kómst duu mít?", "mitbringen": "mítbringuen", "Soll ich etwas mitbringen?": "sol ihj étvaas mítbringuen?", "mitkommen": "mítkomen", "mitmachen": "mítmajen", "Machst du mit?": "májst duu mít?", "mitnehmen": "mítneemen", "Nimm den Schirm mit.": "ním deen shírm mít.", "die Mitte": "dii míte", "Er sitzt in der Mitte.": "er sítst in der míte.", "die Möbel": "dii mö́öbel", "Die Möbel sind neu.": "dii mö́öbel sint nói.", "möchten": "mö́hjten", "Ich möchte Tee.": "ihj mö́hjte tée.", "mögen": "mö́öguen", "Ich mag dich.": "ihj máak díhj.", "möglich": "mö́öklihj", "Alles ist möglich.": "áles ist mö́öklihj.", "der Moment": "der moomént", "Einen Moment!": "ainen moomént!", "morgen": "mórguen", "Ich bin müde.": "ihj bin mǘüde.", "der Mund": "der múnt", "Mund auf!": "múnt áuf!", "müssen": "mǘsen", "Ich muss gehen.": "ihj mús guéeen.", "die Mutter": "dii múta", "Meine Mutter ruft an.": "maine múta rúft án.", "nach": "náaj", "Ich fahre nach Berlin.": "ihj fáare naaj berlíin.", "nächst-": "néhjsta", "Nächste Woche.": "néhjste vóje.", "der Name": "der náame", "Mein Name ist Luis.": "main náame ist lúuis.", "nehmen": "néemen", "Ich nehme den Bus.": "ihj néeme deen bús.", "neu": "nói", "Ist das neu?": "ist das nói?", "Das weiß ich nicht.": "das váis ihj níhjt.", "nichts": "níhjts", "Das macht nichts.": "das májt níhjts.", "nie": "níi", "Ich rauche nie.": "ihj ráuje níi.", "noch": "nój", "Noch nicht.": "nój níhjt.", "normal": "normáal", "Das ist ganz normal.": "das ist gants normáal.", "die Nummer": "dii núma", "Wie ist deine Nummer?": "vii ist daine núma?", "nur": "núur", "Nur ein bisschen.": "núur ain bíshjen.", "oben": "óoben", "Ich bin oben.": "ihj bin óoben.", "das Obst": "das óopst", "Obst ist gesund.": "óopst ist guesúnt.", "oder": "óoda", "Tee oder Kaffee?": "tée ooda káfee?", "öffnen": "ö́fnen", "Öffne das Fenster.": "ö́fne das fénsta.", "geöffnet": "gueö́fnet", "Die Bank ist geöffnet.": "dii bángk ist gueö́fnet.", "oft": "óft", "Wir kochen oft.": "viir kójen óft.", "ohne": "óone", "Ohne Zucker, bitte.": "óone tsúka, bíte.", "das Öl": "das ö́öl", "Etwas Öl in die Pfanne.": "étvaas ö́öl in dii pfáne.", "die Oma": "dii óomaa", "Oma backt Kuchen.": "óomaa bákt kújen.", "der Opa": "der óopaa", "Opa schläft.": "óopaa shléft.", "die Ordnung": "dii órdnung", "Alles in Ordnung.": "áles in órdnung.", "der Ort": "der órt", "Ein schöner Ort.": "ain shö́öna órt.", "das Papier": "das papíir", "Ich brauche Papier.": "ihj bráuje papíir.", "die Papiere": "dii papíire", "Hast du die Papiere?": "hast duu dii papíire?", "der Partner": "der pártna", "Mein Partner heißt Tom.": "main pártna háist tóm.", "die Partnerin": "dii pártnerin", "Das ist meine Partnerin.": "das ist maine pártnerin.", "die Party": "dii páati", "Die Party ist heute.": "dii páati ist hóite.", "der Pass": "der pás", "Wo ist mein Pass?": "voo ist main pás?", "die Pause": "dii páuse", "Machen wir Pause.": "májen viir páuse.", "der Plan": "der pláan", "Hast du einen Plan?": "hast duu ainen pláan?", "der Platz": "der pláts", "Ist dieser Platz frei?": "ist diisa pláts frái?", "die Polizei": "dii pooliitsái", "Ruf die Polizei.": "rúuf dii pooliitsái.", "die Pommes frites": "dii pómes fríites", "Einmal Pommes, bitte.": "áinmaal pómes, bíte.", "die Post": "dii póst", "Ist Post da?": "ist póst dáa?", "die Postleitzahl": "dii póstlaitsaal", "Wie ist die Postleitzahl?": "vii ist dii póstlaitsaal?", "das Praktikum": "das práktiikum", "Sie macht ein Praktikum.": "sii májt ain práktiikum.", "die Praxis": "dii práksis", "Die Praxis ist zu.": "dii práksis ist tsúu.", "der Preis": "der práis", "Der Preis ist gut.": "der práis ist gúut.", "das Problem": "das proobléem", "Wo ist das Problem?": "voo ist das proobléem?", "der Prospekt": "der proospékt", "Hier ist ein Prospekt.": "híir ist ain proospékt.", "die Prüfung": "dii prǘüfung", "Die Prüfung ist leicht.": "dii prǘüfung ist láihjt.", "pünktlich": "pǘngktlihj", "Sei bitte pünktlich.": "sái bíte pǘngktlihj.", "Rad fahren": "ráat fáaren", "Ich fahre gern Rad.": "ihj fáare guérn ráat.", "rauchen": "ráujen", "Hier nicht rauchen.": "híir níhjt ráujen.", "der Raum": "der ráum", "Der Raum ist groß.": "der ráum ist gróos.", "die Rechnung": "dii réhjnung", "rechts": "réhjts", "Dann rechts.": "dan réhjts.", "regnen": "régnen", "Es regnet.": "es régnet.", "der Regen": "der réeguen", "Der Regen hört auf.": "der réeguen hö́rt áuf.", "der Reis": "der ráis", "Reis mit Gemüse.": "ráis mit guemǘüse.", "reisen": "ráisen", "Wir reisen gern.": "viir ráisen guérn.", "die Reise": "dii ráise", "Gute Reise!": "gúute ráise!", "das Reisebüro": "das ráiseebüüroo", "Frag im Reisebüro.": "fráak im ráiseebüüroo.", "der Reiseführer": "der ráiseefüüra", "Der Reiseführer hilft.": "der ráiseefüüra hílft.", "reparieren": "reeparíiren", "Kannst du das reparieren?": "kanst duu das reeparíiren?", "die Reparatur": "dii reeparatúur", "Die Reparatur ist teuer.": "dii reeparatúur ist tóia.", "das Restaurant": "das restoorá", "Das Restaurant ist gut.": "das restoorá ist gúut.", "die Rezeption": "dii reetseptsyóon", "Fragen Sie an der Rezeption.": "fráaguen sii an der reetseptsyóon.", "richtig": "ríhjtihj", "Das ist richtig.": "das ist ríhjtihj.", "riechen": "ríihjen", "Das riecht gut!": "das ríihjt gúut!", "ruhig": "rúuihj", "Bleib ruhig.": "bláip rúuihj.", "der Saft": "der sáft", "Ein Glas Saft?": "ain gláas sáft?", "sagen": "sáaguen", "der Salat": "der saláat", "Ich mache Salat.": "ihj máje saláat.", "das Salz": "das sálts", "Da fehlt Salz.": "daa féelt sálts.", "der Satz": "der sáts", "Sag den ganzen Satz.": "sáak deen gántsen sáts.", "die S-Bahn": "dii ésbáan", "Nimm die S-Bahn.": "ním dii ésbáan.", "der Schalter": "der shálta", "Am Schalter drei.": "am shálta drái.", "scheinen": "sháinen", "Die Sonne scheint.": "dii sóne sháint.", "schicken": "shíken", "das Schild": "das shílt", "Lies das Schild.": "líis das shílt.", "der Schinken": "der shíngken", "Brot mit Schinken.": "bróot mit shíngken.", "schlafen": "shláafen", "Schlaf gut!": "shláaf gúut!", "schlecht": "shléhjt", "Mir ist schlecht.": "miir ist shléhjt.", "schließen": "shlíisen", "Schließ bitte die Tür.": "shlíis bíte dii tǘür.", "geschlossen": "gueshlósen", "Sonntags geschlossen.": "sóntaaks gueshlósen.", "der Schluss": "der shlús", "Jetzt ist Schluss.": "yetst ist shlús.", "der Schlüssel": "der shlǘsel", "Wo ist der Schlüssel?": "voo ist der shlǘsel?", "schmecken": "shméken", "Schmeckt's?": "shmékts?", "schnell": "shnél", "Komm schnell!": "kóm shnél!", "Bist du schon da?": "bist duu shoon dáa?", "der Schrank": "der shrángk", "Es ist im Schrank.": "esist im shrángk.", "schreiben": "shráiben", "Schreib mir!": "shráip míir!", "der Schuh": "der shúu", "Zieh die Schuhe aus.": "tsíi dii shúue áus.", "die Schule": "dii shúule", "der Schüler": "der shǘüla", "Die Schüler lernen.": "dii shǘüla lérnen.", "schwer": "shvéer", "Die Tasche ist schwer.": "dii táshe ist shvéer.", "die Schwester": "dii shvésta", "Meine Schwester kommt.": "maine shvésta kómt.", "schwimmen": "shvímen", "Ich kann schwimmen.": "ihj kan shvímen.", "das Schwimmbad": "das shvímbaat", "Wir gehen ins Schwimmbad.": "viir guéeen ins shvímbaat.", "der See": "der sée", "Der See ist kalt.": "der sée ist kált.", "sehen": "séeen", "Siehst du das?": "síist duu das?", "die Sehenswürdigkeit": "dii séeensvürdihjkait", "Köln hat viele Sehenswürdigkeiten.": "kö́ln hat fíile séeensvürdihjkaiten.", "sein": "sáin", "Ich will bei dir sein.": "ihj vil bai diir sáin.", "weg sein": "vék sain", "Der Bus ist weg.": "der bús ist vék.", "zu sein": "tsúu sain", "Die Post ist zu.": "dii póst ist tsúu.", "seit": "sáit", "Ich lerne seit Mai.": "ihj lérne sait mái.", "selbstständig": "sélpstshtendihj", "Er ist selbstständig.": "er ist sélpstshtendihj.", "sich": "síhj", "Er freut sich.": "er fróit sihj.", "sie": "síi", "Sie ist da.": "sii ist dáa.", "Sie": "síi", "Wie heißen Sie?": "vii háisen sii?", "sitzen": "sítsen", "Ich sitze gern hier.": "ihj sítse guérn híir.", "so": "sóo", "So geht das.": "soo guéet das.", "das Sofa": "das sóofaa", "Ich liege auf dem Sofa.": "ihj líigue auf deem sóofaa.", "sofort": "soofórt", "Komm sofort!": "kóm soofórt!", "der Sohn": "der sóon", "Ihr Sohn ist groß.": "iir sóon ist gróos.", "sollen": "sólen", "Was soll ich tun?": "vás sol ihj túun?", "die Sonne": "dii sóne", "Es ist schon spät.": "esist shoon shpéet.", "später": "shpéeta", "Bis später!": "bis shpéeta!", "die Speisekarte": "dii shpáiseekarte", "Die Speisekarte, bitte.": "dii shpáiseekarte, bíte.", "spielen": "shpíilen", "Die Kinder spielen.": "dii kínda shpíilen.", "der Sport": "der shpórt", "Sport ist gesund.": "shpórt ist guesúnt.", "die Sprache": "dii shpráaje", "Deutsch ist eine schöne Sprache.": "dóitsh ist aine shö́öne shpráaje.", "Sprichst du Deutsch?": "shpríkst duu dóitsh?", "die Stadt": "dii shtát", "Wir fahren in die Stadt.": "viir fáaren in dii shtát.", "stehen": "shtéeen", "Das Auto steht vor dem Haus.": "das áutoo shtéet for deem háus.", "die Stelle": "dii shtéle", "Er sucht eine Stelle.": "er súujt aine shtéle.", "stellen": "shtélen", "Stell die Flasche hin.": "shtél dii fláshe hín.", "der Stock": "der shtók", "Im zweiten Stock.": "im tsváiten shtók.", "die Straße": "dii shtráase", "Die Straße ist nass.": "dii shtráase ist nás.", "die Straßenbahn": "dii shtrásenbaan", "Die Straßenbahn kommt.": "dii shtrásenbaan kómt.", "studieren": "shtuudíiren", "Sie studiert Medizin.": "sii shtuudíirt meediitsíin.", "das Studium": "das shtúudiium", "Das Studium ist lang.": "das shtúudiium ist láng.", "der Student": "der shtuudént", "Er ist Student.": "er ist shtuudént.", "Eine Stunde Deutsch am Tag.": "aine shtúnde dóitsh am táak.", "suchen": "súujen", "Ich suche mein Handy.": "ihj súuje main héndii.", "tanzen": "tántsen", "Tanzt du mit mir?": "tántst duu mit míir?", "die Tasche": "dii táshe", "Meine Tasche ist weg.": "maine táshe ist vék.", "das Taxi": "das táksii", "Wir nehmen ein Taxi.": "viir néemen ain táksii.", "der Tee": "der tée", "Der Tee ist heiß.": "der tée ist háis.", "der Teil": "der táil", "Das ist ein Teil davon.": "das ist ain táil daafón.", "telefonieren": "teeleefooníiren", "Ich telefoniere gerade.": "ihj teeleefooníire gueráade.", "das Telefon": "das teeleefóon", "Das Telefon klingelt.": "das teeleefóon klínguelt.", "der Termin": "der termíin", "Ich habe einen Termin.": "ihj haabe ainen termíin.", "der Test": "der tést", "Der Test war leicht.": "der tést vaar láihjt.", "teuer": "tóia", "der Text": "der tékst", "Lies den Text.": "líis deen tékst.", "das Thema": "das téemaa", "Neues Thema!": "nóies téemaa!", "das Ticket": "das tíket", "Ich habe die Tickets.": "ihj haabe dii tíkets.", "der Tisch": "der tísh", "Deck den Tisch.": "dék deen tísh.", "die Tochter": "dii tójta", "Unsere Tochter lacht.": "unsre tójta lájt.", "die Toilette": "dii tóoiilete", "Wo ist die Toilette?": "voo ist dii tóoiilete?", "die Tomate": "dii toomáate", "Die Tomaten sind reif.": "dii toomáaten sint ráif.", "tot": "tóot", "Der alte Baum ist tot.": "der álte báum ist tóot.", "sich treffen": "sihj tréfen", "Wir treffen uns um acht.": "viir tréfen uns um ájt.", "die Treppe": "dii trépe", "Die Treppe ist steil.": "dii trépe ist shtáil.", "trinken": "tríngken", "Was trinkst du?": "vás tríngkst duu?", "tschüss": "tshǘs", "Tschüss, bis morgen!": "tshǘs, bis mórguen!", "tun": "túun", "Was kann ich tun?": "vás kan ihj túun?", "Wir reden über dich.": "viir réeden üüba díhj.", "übernachten": "üübanájten", "Wir übernachten bei Oma.": "viir üübanájten bai óomaa.", "überweisen": "üübaváisen", "Ich überweise das Geld.": "ihj üübaváise das guélt.", "die Uhr": "dii úur", "Es ist drei Uhr.": "esist drái úur.", "um": "úm", "Um sieben Uhr.": "um síiben úur.", "umziehen": "úmtsiien", "Wir ziehen um.": "viir tsíien úm.", "Du und ich.": "duu unt íhj.", "unser": "únsa", "unser Haus": "unsa háus", "unten": "únten", "Ich warte unten.": "ihj várte únten.", "unter": "únta", "Die Katze ist unter dem Bett.": "dii kátse ist unta deem bét.", "der Unterricht": "der untaríhjt", "Der Unterricht beginnt.": "der untaríhjt beguínt.", "unterschreiben": "untashráiben", "Bitte hier unterschreiben.": "bíte híir untashráiben.", "die Unterschrift": "dii úntashrift", "Ihre Unterschrift fehlt.": "iire úntashrift féelt.", "der Urlaub": "der úurlaup", "Wir haben Urlaub.": "viir haaben úurlaup.", "der Vater": "der fáata", "Mein Vater lernt Deutsch.": "main fáata lérnt dóitsh.", "verboten": "ferbóoten", "Parken verboten.": "párken ferbóoten.", "verdienen": "ferdíinen", "Du verdienst eine Pause.": "duu ferdíinst aine páuse.", "der Verein": "der feráin", "Er ist im Verein.": "er ist im feráin.", "verheiratet": "ferhairáatet", "Wir sind verheiratet.": "viir sint ferhairáatet.", "verkaufen": "ferkáufen", "Er verkauft sein Auto.": "er ferkáuft sain áutoo.", "der Verkäufer": "der ferkóifa", "Der Verkäufer ist nett.": "der ferkóifa ist nét.", "vermieten": "fermíiten", "Sie vermietet ein Zimmer.": "sii fermíitet ain tsíma.", "der Vermieter": "der fermíita", "Ruf den Vermieter an.": "rúuf deen fermíita án.", "verstehen": "fershtéeen", "der Verwandte": "der fervánte", "Meine Verwandten leben in Peru.": "maine fervánten léeben in péeruu.", "viel": "fíil", "vielleicht": "filáihjt", "Vielleicht morgen.": "filáihjt mórguen.", "von": "fón", "Ein Foto von dir.": "ain fóotoo fon díir.", "vor": "fór", "Vor dem Essen.": "for deem ésen.", "der Vorname": "der fórnaame", "Wie ist dein Vorname?": "vii ist dain fórnaame?", "die Vorsicht": "dii fóorsihjt", "Vorsicht, heiß!": "fóorsihjt, háis!", "sich vorstellen": "sihj fóorshtelen", "Darf ich mich vorstellen?": "dárf ihj mihj fóorshtelen?", "die Vorwahl": "dii fóorvaal", "Wie ist die Vorwahl?": "vii ist dii fóorvaal?", "wandern": "vándan", "Am Sonntag wandern wir.": "am sóntaak vándan viir.", "wann": "ván", "Wann kommst du?": "ván kómst duu?", "warten": "várten", "Warte auf mich!": "várte auf mihj!", "warum": "vaarúm", "Warum nicht?": "vaarúm níhjt?", "was": "vás", "Was ist los?": "vás ist lóos?", "was für ein": "vás füür áin", "Was für ein Tag!": "vás füür ain táak!", "sich waschen": "sihj váshen", "Wasch dir die Hände.": "vásh diir dii hénde.", "das Wasser": "das vása", "Ein Wasser, bitte.": "ain vása, bíte.", "weh tun": "vée túun", "Wo tut es weh?": "voo túut es vée?", "weiblich": "váiplihj", "Geschlecht: weiblich.": "gueshléhjt: váiplihj.", "der Wein": "der váin", "Rot- oder Weißwein?": "róot ooda váisvain?", "weit": "váit", "Ist es weit?": "ist es váit?", "weiter": "váita", "Mach weiter!": "máj váita!", "welch-": "vélhja", "Welchen Film?": "vélhjen fílm?", "die Welt": "dii vélt", "Du bist meine Welt.": "duu bist maine vélt.", "wenig": "véenihj", "Ich habe wenig Zeit.": "ihj haabe véenihj tsáit.", "wer": "véer", "Wer ist das?": "véer ist das?", "werden": "vérden", "Es wird kalt.": "es virt kált.", "das Wetter": "das véta", "Schönes Wetter heute.": "shö́önes véta hóite.", "wichtig": "víhjtihj", "Du bist mir wichtig.": "duu bist miir víhjtihj.", "wie": "víi", "wiederholen": "viidahóolen", "Bitte wiederholen Sie.": "bíte viidahóolen sii.", "das Wiederhören": "das viidahö́ören", "Auf Wiederhören!": "auf viidahö́ören!", "das Wiedersehen": "das viidaséeen", "Auf Wiedersehen!": "auf viidaséeen!", "wie viel": "vii fíil", "Wie viel kostet das?": "vii fíil kóstet das?", "willkommen": "vilkómen", "Willkommen zu Hause!": "vilkómen tsuu háuse!", "der Wind": "der vínt", "Der Wind ist stark.": "der vínt ist shtárk.", "Wir sind da.": "viir sint dáa.", "wissen": "vísen", "Ich weiß es nicht.": "ihj váis es níhjt.", "wo": "vóo", "woher": "voohéer", "Woher kommst du?": "voohéer kómst duu?", "wohin": "voohíin", "wohnen": "vóonen", "Wo wohnst du?": "voo vóonst duu?", "die Wohnung": "dii vóonung", "Unsere Wohnung ist klein.": "unsre vóonung ist kláin.", "wollen": "vólen", "Was willst du?": "vás vilst duu?", "das Wort": "das vórt", "Ein neues Wort.": "ain nóies vórt.", "wunderbar": "vúndabaar", "Das ist wunderbar!": "das ist vúndabaar!", "zahlen": "tsáalen", "Zahlen, bitte.": "tsáalen, bíte.", "die Zeit": "dii tsáit", "Hast du Zeit?": "hast duu tsáit?", "zurzeit": "tsuurtsáit", "Zurzeit arbeite ich viel.": "tsuurtsáit árbaite ihj fíil.", "die Zeitung": "dii tsáitung", "Wo ist die Zeitung?": "voo ist dii tsáitung?", "die Zigarette": "dii tsíigarete", "Keine Zigaretten, bitte.": "káine tsiigaréten, bíte.", "das Zimmer": "das tsíma", "Mein Zimmer ist warm.": "main tsíma ist várm.", "der Zoll": "der tsól", "Am Zoll warten.": "am tsól várten.", "zu": "tsúu", "Das ist zu heiß.": "das ist tsuu háis.", "zufrieden": "tsuufríiden", "Ich bin zufrieden.": "ihj bin tsuufríiden.", "der Zug": "der tsúuk", "Der Zug ist pünktlich.": "der tsúuk ist pǘngktlihj.", "zurück": "tsuurǘk", "Bin gleich zurück.": "bin gláihj tsuurǘk.", "zusammen": "tsuusámen", "Wir kochen zusammen.": "viir kójen tsuusámen.", "zwischen": "tsvíshen", "Zwischen acht und neun.": "tsvíshen ájt unt nóin."};
+const CLIPS=new Map(["ja", "Jahr", "jetzt", "gehen", "gern", "Zeit", "zehn", "Zug", "Zimmer", "bezahlen", "Haus", "haben", "heute", "sehr", "wir", "vier", "Wasser", "Vater", "Wein", "Bein", "nein", "Wien", "Häuser", "für", "über", "Tschüss", "Bruder", "Brüder", "müde", "schon", "schön", "hören", "möchte", "zwölf", "ich", "nicht", "Milch", "Kirche", "Kirsche", "auch", "Buch", "Nacht", "machen", "Kuchen", "Schule", "Stadt", "Straße", "sprechen", "spät", "Staat", "Miete", "Mitte", "Ofen", "offen", "Mutter", "hier", "Uhr", "rot", "Tag", "und", "Geld", "halb", "Abend", "Alles klar.", "Genau.", "Echt?", "Keine Ahnung.", "Kein Problem.", "Warte mal.", "Schau mal!", "Ja, gern.", "Nein, danke.", "Vielleicht.", "Natürlich!", "Das stimmt.", "Schade!", "Super!", "Wie schön!", "Oh je!", "Na und?", "Ist schon gut.", "Mal sehen.", "Von mir aus.", "Stimmt's?", "Guten Morgen! Hast du gut geschlafen?", "Möchtest du einen Kaffee?", "Ich bin noch müde.", "Wie war dein Tag?", "Ich gehe ins Bett.", "Gute Nacht, schlaf gut!", "Aufstehen, es ist schon spät!", "Noch fünf Minuten.", "Ich gehe duschen.", "Wann musst du los?", "Hast du den Wecker gestellt?", "Ich habe schlecht geschlafen.", "Träum was Schönes.", "Machst du das Licht aus?", "Was hast du heute vor?", "Hab einen schönen Tag!", "Bis heute Abend.", "Hast du Hunger?", "Was essen wir heute?", "Das Essen ist fertig!", "Das schmeckt sehr gut.", "Ich bin satt.", "Kannst du mir das Salz geben?", "Möchtest du noch etwas?", "Nein danke, das reicht.", "Kochst du oder koche ich?", "Deck bitte den Tisch.", "Was möchtest du trinken?", "Der Kaffee ist fertig.", "Vorsicht, das ist heiß!", "Da fehlt noch Salz.", "Wir haben keine Milch mehr.", "Ich habe Durst.", "Sollen wir etwas bestellen?", "Lass es dir schmecken!", "Prost!", "Ist noch Kaffee da?", "Ich habe keinen Hunger.", "Probier mal!", "Ich spüle ab.", "Kannst du mir helfen?", "Wo ist mein Handy?", "Ich komme gleich.", "Einen Moment, bitte.", "Kannst du die Tür zumachen?", "Ich habe es vergessen.", "Kannst du den Müll rausbringen?", "Wer ist dran mit Abwaschen?", "Hast du den Schlüssel?", "Wo sind meine Schuhe?", "Ich räume auf.", "Die Wäsche ist fertig.", "Kannst du staubsaugen?", "Mach bitte das Fenster zu.", "Hast du die Tür abgeschlossen?", "Es klingelt.", "Ich bin im Bad.", "Leg es auf den Tisch.", "Der Akku ist leer.", "Das Internet geht nicht.", "Was suchst du?", "Wo ist die Fernbedienung?", "Kannst du leiser machen?", "Ich muss noch arbeiten.", "Hast du die Pflanzen gegossen?", "Bist du fertig?", "Los geht's!", "Ich bin unterwegs.", "Brauchen wir noch etwas?", "Was machen wir am Wochenende?", "Wie spät ist es?", "Soll ich etwas einkaufen?", "Schreib mir, wenn du da bist.", "Wohin gehst du?", "Wann kommst du zurück?", "Ich bin gleich zurück.", "Beeil dich!", "Wir sind spät dran.", "Hast du Lust spazieren zu gehen?", "Was möchtest du heute machen?", "Das klingt gut.", "Lieber morgen.", "Nimm eine Jacke mit.", "Es regnet schon wieder.", "Fährst du oder ich?", "Wann treffen wir uns?", "Hast du alles?", "Ich habe keine Lust.", "Ich liebe dich.", "Du fehlst mir.", "Alles gut?", "Es tut mir leid.", "Danke, das ist lieb von dir.", "Viel Spaß!", "Wie geht's dir?", "Mir ist kalt.", "Pass auf dich auf.", "Du bist süß.", "Komm her.", "Gib mir einen Kuss.", "Du siehst toll aus.", "Ich bin so froh, dass du da bist.", "Ich bin stolz auf dich.", "Du hast recht.", "Sei mir nicht böse.", "Ich habe das nicht so gemeint.", "Ich hab dich lieb.", "Ich denke an dich.", "Wie kann ich dir helfen?", "Erzähl mal!", "Mir ist warm.", "Ich bin gestresst.", "Ich brauche eine Pause.", "Mir geht es nicht gut.", "Ich habe Kopfschmerzen.", "Mein Bauch tut weh.", "Gute Besserung!", "Brauchst du eine Tablette?", "Ruh dich aus.", "Ich freue mich!", "Das nervt.", "Mir ist langweilig.", "Ich bin erschöpft.", "Ich habe gute Laune.", "Brauchen wir Brot?", "Was kostet das?", "Das ist zu teuer.", "Kann ich mit Karte zahlen?", "Haben Sie eine Tüte?", "Ich schaue nur, danke.", "Wo finde ich die Eier?", "Das war's, danke.", "Ich gehe einkaufen.", "Steht das auf der Liste?", "Schön, dass ihr da seid!", "Kommt rein!", "Fühlt euch wie zu Hause.", "Wie geht es deinen Eltern?", "Schöne Grüße an alle.", "Alles Gute zum Geburtstag!", "Frohe Weihnachten!", "Guten Rutsch ins neue Jahr!", "Vielen Dank für alles.", "Kommt gut nach Hause!", "Möchtet ihr etwas trinken?", "Bleibt doch noch!", "Wir haben euch vermisst.", "Ruf mich an.", "Ich rufe dich später an.", "Ich kann gerade nicht.", "Ich höre dich schlecht.", "Schick mir ein Foto.", "Wo bist du?", "Ich bin schon da.", "Es dauert noch zehn Minuten.", "Bist du noch da?", "Melde dich!", "Entschuldigung, wo ist die Toilette?", "Wo ist der Bahnhof?", "Ist hier noch frei?", "Wann kommt der Bus?", "Wir steigen hier aus.", "Die Rechnung, bitte.", "Ich hätte gern einen Kaffee.", "Können Sie mir helfen?", "Entschuldigung!", "Kein Stress.", "Wie komme ich zum Zentrum?", "Wie bitte?", "Noch einmal, bitte.", "Langsamer, bitte.", "Was bedeutet das?", "Wie sagt man das auf Deutsch?", "Ich verstehe nicht.", "Was hast du gesagt?", "Kannst du das wiederholen?", "Wie heißt das?", "Ist das richtig?", "Ich lerne noch.", "Sprich bitte Deutsch mit mir.", "eins", "zwei", "drei", "fünf", "sechs", "sieben", "acht", "neun", "elf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn", "zwanzig", "einundzwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig", "hundert", "tausend", "die Million", "der Montag", "der Dienstag", "der Mittwoch", "der Donnerstag", "der Freitag", "der Samstag", "der Sonntag", "das Wochenende", "der Tag", "der Morgen", "der Vormittag", "der Mittag", "der Nachmittag", "der Abend", "die Nacht", "die Sekunde", "die Minute", "die Stunde", "die Woche", "der Monat", "das Jahr", "der Januar", "der Februar", "der März", "der April", "der Mai", "der Juni", "der Juli", "der August", "der September", "der Oktober", "der November", "der Dezember", "der Frühling", "der Sommer", "der Herbst", "der Winter", "schwarz", "weiß", "grau", "blau", "gelb", "grün", "braun", "der Norden", "der Süden", "der Westen", "der Osten", "aber. Klein, aber schön.", "abfahren. Wir fahren um acht ab.", "die Abfahrt. Die Abfahrt ist um neun.", "abgeben. Ich gebe den Schlüssel ab.", "abholen. Ich hole dich ab.", "der Absender. Wer ist der Absender?", "Achtung. Achtung, die Stufe!", "die Adresse. Wie ist deine Adresse?", "alle. Sind alle da?", "allein. Ich bin heute allein.", "also. Also, los geht's!", "alt. Wie alt bist du?", "das Alter. Alter ist nur eine Zahl.", "an. Wir treffen uns am Bahnhof.", "anbieten. Was darf ich dir anbieten?", "das Angebot. Der Käse ist im Angebot.", "ander. Ich nehme die andere Tasse.", "anfangen. Der Film fängt an.", "der Anfang. Am Anfang ist alles neu.", "anklicken. Klick den Link an.", "ankommen. Wann kommst du an?", "die Ankunft. Die Ankunft ist um zwei.", "ankreuzen. Bitte kreuzen Sie „ja“ an.", "anmachen. Mach bitte das Licht an.", "sich anmelden. Ich melde mich zum Kurs an.", "die Anmeldung. Die Anmeldung ist online.", "die Anrede. Die Anrede ist „Frau“.", "anrufen. Ich rufe dich morgen an.", "der Anruf. Danke für deinen Anruf.", "der Anrufbeantworter. Sprich auf den Anrufbeantworter.", "die Ansage. Hast du die Ansage gehört?", "der Anschluss. Der Zug hat Anschluss nach Köln.", "an sein. Der Herd ist noch an.", "antworten. Antworte mir bitte.", "die Antwort. Die Antwort ist nein.", "die Anzeige. Ich lese die Anzeige.", "sich anziehen. Zieh dich warm an.", "das Apartment. Das Apartment ist klein.", "der Apfel. Der Apfel ist süß.", "der Appetit. Guten Appetit!", "arbeiten. Ich arbeite heute zu Hause.", "die Arbeit. Ich gehe zur Arbeit.", "arbeitslos. Er ist arbeitslos.", "der Arbeitsplatz. Mein Arbeitsplatz ist schön.", "der Arm. Mein Arm tut weh.", "der Arzt. Du musst zum Arzt.", "auch. Ich auch!", "auf. Das Buch liegt auf dem Tisch.", "die Aufgabe. Die Aufgabe ist leicht.", "aufhören. Hör auf damit!", "auf sein. Ist der Laden noch auf?", "aufstehen. Ich stehe um sieben auf.", "der Aufzug. Der Aufzug ist kaputt.", "das Auge. Du hast schöne Augen.", "aus. Ich komme aus Chile.", "der Ausflug. Wir machen einen Ausflug.", "ausfüllen. Füll das Formular aus.", "der Ausgang. Wo ist der Ausgang?", "die Auskunft. Ich brauche eine Auskunft.", "das Ausland. Er lebt im Ausland.", "der Ausländer. In Berlin leben viele Ausländer.", "ausländisch. Er hat einen ausländischen Pass.", "ausmachen. Mach bitte den Fernseher aus.", "die Aussage. Die Aussage ist richtig.", "aussehen. Du siehst gut aus.", "aus sein. Die Schule ist aus.", "aussteigen. Wir steigen hier aus.", "der Ausweis. Hast du deinen Ausweis?", "sich ausziehen. Die Kinder ziehen sich aus.", "das Auto. Das Auto ist neu.", "die Autobahn. Auf der Autobahn ist Stau.", "der Automat. Der Automat ist kaputt.", "automatisch. Die Tür geht automatisch auf.", "das Baby. Das Baby schläft.", "die Bäckerei. Die Bäckerei ist um die Ecke.", "das Bad. Ich bin im Bad.", "baden. Heute bade ich.", "die Bahn. Ich fahre mit der Bahn.", "der Bahnhof. Wo ist der Bahnhof?", "der Bahnsteig. Der Zug steht am Bahnsteig zwei.", "bald. Bis bald!", "der Balkon. Wir frühstücken auf dem Balkon.", "die Banane. Die Banane ist gelb.", "die Bank. Ich muss zur Bank.", "bar. Ich zahle bar.", "der Bauch. Mein Bauch tut weh.", "der Baum. Der Baum ist hoch.", "der Beamte. Der Beamte hilft mir.", "bedeuten. Was bedeutet das?", "beginnen. Der Kurs beginnt heute.", "bei. Ich bin bei meiner Mutter.", "beide. Wir kommen beide.", "das Bein. Mein Bein tut weh.", "das Beispiel. Gib mir ein Beispiel.", "zum Beispiel. Obst, zum Beispiel Äpfel.", "bekannt. Das Lied ist bekannt.", "der Bekannte. Er ist ein Bekannter von mir.", "bekommen. Ich bekomme einen Brief.", "benutzen. Darf ich dein Handy benutzen?", "der Beruf. Was bist du von Beruf?", "besetzt. Das Bad ist besetzt.", "besichtigen. Wir besichtigen das Schloss.", "besser. Heute geht es mir besser.", "beste. Du bist die Beste!", "bestellen. Ich bestelle eine Pizza.", "besuchen. Wir besuchen Oma.", "das Bett. Ab ins Bett!", "bezahlen. Ich möchte bezahlen.", "das Bier. Ein Bier, bitte.", "das Bild. Das Bild ist schön.", "billig. Das ist billig.", "die Birne. Die Birne ist weich.", "bis. Bis morgen!", "bisschen. Ich spreche ein bisschen Deutsch.", "bitte. Einen Kaffee, bitte.", "die Bitte. Ich habe eine Bitte.", "bitten. Ich bitte dich um Hilfe.", "bitter. Der Kaffee ist bitter.", "bleiben. Bleib noch ein bisschen.", "der Bleistift. Hast du einen Bleistift?", "der Blick. Der Blick ist herrlich.", "die Blume. Die Blumen sind für dich.", "der Bogen. Schreib auf den Bogen.", "böse. Bist du böse auf mich?", "brauchen. Ich brauche Hilfe.", "breit. Die Straße ist breit.", "der Brief. Ich schreibe einen Brief.", "die Briefmarke. Ich brauche eine Briefmarke.", "bringen. Bringst du mir Wasser?", "das Brot. Wir brauchen Brot.", "das Brötchen. Ich hole Brötchen.", "der Bruder. Mein Bruder wohnt in Madrid.", "das Buch. Ich lese ein Buch.", "der Buchstabe. Der erste Buchstabe ist A.", "buchstabieren. Können Sie das buchstabieren?", "der Bus. Der Bus kommt gleich.", "die Butter. Brot mit Butter.", "das Café. Wir gehen ins Café.", "die CD. Die CD ist alt.", "der Chef. Mein Chef ist nett.", "circa. Circa zehn Minuten.", "der Computer. Der Computer ist langsam.", "da. Da bist du ja!", "die Dame. Die Dame wartet.", "daneben. Die Bank ist daneben.", "danken. Ich danke dir.", "der Dank. Vielen Dank!", "danke. Danke schön!", "dann. Bis dann!", "das Datum. Welches Datum ist heute?", "dauern. Wie lange dauert das?", "dein. Ist das dein Handy?", "denn. Ich bleibe, denn es regnet.", "der, die, das. der Mann, die Frau, das Kind", "dich. Ich liebe dich.", "dies. Dieses Haus ist alt.", "dir. Ich helfe dir.", "die Disco. Gehen wir in die Disco?", "der Doktor. Guten Tag, Herr Doktor.", "das Doppelzimmer. Ein Doppelzimmer, bitte.", "das Dorf. Sie wohnt in einem Dorf.", "dort. Der Bahnhof ist dort.", "draußen. Draußen ist es kalt.", "drucken. Kannst du das drucken?", "der Drucker. Der Drucker ist leer.", "drücken. Bitte hier drücken.", "durch. Wir gehen durch den Park.", "die Durchsage. Hör auf die Durchsage.", "dürfen. Darf ich rein?", "der Durst. Ich habe Durst.", "sich duschen. Ich dusche mich schnell.", "die Dusche. Die Dusche ist heiß.", "die Ecke. Der Laden ist um die Ecke.", "die Ehefrau. Das ist meine Ehefrau.", "der Ehemann. Mein Ehemann kocht.", "das Ei. Möchtest du ein Ei?", "eilig. Ich habe es eilig.", "ein. ein Hund, eine Katze", "einfach. Das ist ganz einfach.", "der Eingang. Wo ist der Eingang?", "einkaufen. Ich gehe einkaufen.", "einladen. Ich lade dich ein.", "die Einladung. Danke für die Einladung.", "einmal. Noch einmal, bitte.", "einsteigen. Bitte einsteigen!", "der Eintritt. Der Eintritt ist frei.", "das Einzelzimmer. Ich habe ein Einzelzimmer.", "die Eltern. Meine Eltern kommen.", "die E-Mail. Ich schicke dir eine E-Mail.", "der Empfänger. Wer ist der Empfänger?", "empfehlen. Was empfehlen Sie?", "enden. Der Film endet um zehn.", "das Ende. Ende gut, alles gut.", "entschuldigen. Entschuldigen Sie, bitte.", "die Entschuldigung. Entschuldigung!", "er. Er ist hier.", "das Ergebnis. Das Ergebnis ist gut.", "erklären. Kannst du mir das erklären?", "erlauben. Das ist nicht erlaubt.", "der Erwachsene. Zwei Erwachsene, bitte.", "erzählen. Erzähl mir alles!", "es. Es ist spät.", "essen. Wir essen um eins.", "das Essen. Das Essen ist fertig.", "euer. Ist das euer Auto?", "fahren. Wir fahren nach Hause.", "der Fahrer. Der Fahrer ist nett.", "die Fahrkarte. Wo ist die Fahrkarte?", "das Fahrrad. Ich fahre Fahrrad.", "falsch. Das ist falsch.", "die Familie. Meine Familie ist groß.", "der Familienname. Wie ist Ihr Familienname?", "der Familienstand. Familienstand: verheiratet.", "die Farbe. Welche Farbe magst du?", "das Fax. Schicken Sie ein Fax.", "der Feiertag. Morgen ist Feiertag.", "feiern. Wir feiern heute!", "fehlen. Du fehlst mir.", "der Fehler. Fehler sind okay.", "fernsehen. Wir sehen heute fern.", "fertig. Ich bin fertig.", "das Feuer. Das Feuer ist warm.", "das Fieber. Du hast Fieber.", "der Film. Der Film war gut.", "finden. Ich finde das schön.", "die Firma. Die Firma ist groß.", "der Fisch. Heute gibt es Fisch.", "die Flasche. Eine Flasche Wasser.", "das Fleisch. Ich esse wenig Fleisch.", "fliegen. Wir fliegen nach Spanien.", "abfliegen. Wir fliegen um sechs ab.", "der Abflug. Der Abflug ist pünktlich.", "der Flughafen. Ich hole dich am Flughafen ab.", "das Flugzeug. Das Flugzeug ist voll.", "das Formular. Bitte das Formular ausfüllen.", "das Foto. Mach ein Foto!", "fragen. Darf ich etwas fragen?", "die Frage. Ich habe eine Frage.", "die Frau. Frau Meier ist hier.", "frei. Ist hier frei?", "die Freizeit. Was machst du in der Freizeit?", "fremd. Ich bin fremd hier.", "sich freuen. Ich freue mich!", "der Freund. Er ist ein guter Freund.", "früher. Früher war das anders.", "frühstücken. Wir frühstücken zusammen.", "das Frühstück. Das Frühstück ist fertig.", "die Führung. Die Führung beginnt um elf.", "für. Das ist für dich.", "der Fuß. Ich gehe zu Fuß.", "der Fußball. Spielst du Fußball?", "der Garten. Die Kinder sind im Garten.", "der Gast. Wir haben Gäste.", "geben. Gib mir bitte das Salz.", "geboren. Ich bin in Lima geboren.", "das Geburtsjahr. Was ist dein Geburtsjahr?", "der Geburtsort. Geburtsort: Bogotá.", "der Geburtstag. Alles Gute zum Geburtstag!", "gefallen. Das gefällt mir.", "gegen. Ich komme gegen acht.", "gehen. Wir gehen ins Kino.", "gehören. Das gehört mir.", "das Geld. Ich habe kein Geld dabei.", "das Gemüse. Iss dein Gemüse.", "das Gepäck. Wo ist unser Gepäck?", "gerade. Ich koche gerade.", "geradeaus. Immer geradeaus.", "gern. Ich koche gern.", "das Geschäft. Das Geschäft ist zu.", "das Geschenk. Ein Geschenk für dich.", "die Geschwister. Hast du Geschwister?", "das Gespräch. Das war ein gutes Gespräch.", "gestern. Gestern war ich müde.", "gestorben. Mein Opa ist gestorben.", "das Getränk. Die Getränke sind kalt.", "das Gewicht. Das Gewicht ist okay.", "gewinnen. Wir gewinnen!", "das Glas. Ein Glas Wein, bitte.", "glauben. Ich glaube dir.", "gleich. Ich komme gleich.", "das Gleis. Der Zug fährt von Gleis drei.", "das Glück. Viel Glück!", "glücklich. Ich bin glücklich.", "der Glückwunsch. Herzlichen Glückwunsch!", "der Grad. Es sind zwanzig Grad.", "gratulieren. Ich gratuliere dir!", "grillen. Am Sonntag grillen wir.", "groß. Du bist aber groß!", "die Größe. Welche Größe hast du?", "die Großeltern. Die Großeltern sind da.", "die Großmutter. Meine Großmutter ist 80.", "der Großvater. Mein Großvater liest viel.", "die Gruppe. Die Gruppe wartet.", "der Gruß. Viele Grüße!", "gültig. Das Ticket ist gültig.", "günstig. Das ist sehr günstig.", "gut. Sehr gut!", "das Haar. Deine Haare sind schön.", "haben. Ich habe Zeit.", "das Hähnchen. Es gibt Hähnchen mit Reis.", "die Halbpension. Wir buchen Halbpension.", "die Halle. Wir warten in der Halle.", "hallo. Hallo, wie geht's?", "halten. Halt das bitte.", "die Haltestelle. Die Haltestelle ist da.", "die Hand. Gib mir die Hand.", "das Handy. Mein Handy ist leer.", "das Haus. Ich bin zu Hause.", "die Hausaufgabe. Ich mache Hausaufgaben.", "die Hausfrau. Sie ist Hausfrau.", "der Hausmann. Er ist Hausmann.", "die Heimat. Chile ist meine Heimat.", "heiraten. Sie heiraten im Mai.", "heißen. Ich heiße Ana.", "helfen. Ich helfe dir.", "hell. Das Zimmer ist hell.", "der Herd. Der Herd ist heiß.", "der Herr. Guten Tag, Herr Weber.", "herzlich. Herzlich willkommen!", "heute. Heute ist Freitag.", "hier. Ich bin hier.", "die Hilfe. Danke für die Hilfe.", "hinten. Das Bad ist hinten.", "das Hobby. Kochen ist mein Hobby.", "hoch. Der Berg ist hoch.", "die Hochzeit. Die Hochzeit war schön.", "holen. Ich hole das Brot.", "hören. Hörst du mich?", "das Hotel. Das Hotel ist gut.", "der Hund. Der Hund will raus.", "der Hunger. Ich habe Hunger.", "ich. Ich bin's.", "ihr. Wo seid ihr?", "ihm. Ich helfe ihm.", "ihn. Ich kenne ihn.", "immer. Ich liebe dich für immer.", "in. Ich bin in der Küche.", "die Information. Danke für die Information.", "international. Das Team ist international.", "das Internet. Das Internet geht nicht.", "ja. Ja, gern.", "die Jacke. Nimm deine Jacke mit.", "jed. Jeden Tag ein bisschen.", "jetzt. Jetzt nicht.", "der Job. Ich habe einen neuen Job.", "der Jugendliche. Die Jugendlichen lachen.", "jung. Sie ist noch jung.", "der Junge. Der Junge spielt.", "der Kaffee. Kaffee ist fertig!", "kaputt. Die Lampe ist kaputt.", "die Karte. Die Karte, bitte.", "die Kreditkarte. Kann ich mit Kreditkarte zahlen?", "die Kartoffel. Die Kartoffeln sind gar.", "die Kasse. Bitte an der Kasse zahlen.", "kaufen. Ich kaufe Milch.", "kein. Kein Problem.", "kennen. Kennst du ihn?", "kennenlernen. Schön, dich kennenzulernen.", "das Kind. Die Kinder schlafen.", "der Kindergarten. Er geht in den Kindergarten.", "das Kino. Gehen wir ins Kino?", "der Kiosk. Der Kiosk hat noch auf.", "klar. Ja, klar!", "die Klasse. Meine Klasse ist nett.", "die Kleidung. Die Kleidung ist nass.", "klein. Die Wohnung ist klein.", "kochen. Heute koche ich.", "der Koffer. Der Koffer ist schwer.", "der Kollege. Mein Kollege ist krank.", "kommen. Komm her!", "können. Ich kann das.", "das Konto. Das Geld ist auf dem Konto.", "der Kopf. Mein Kopf tut weh.", "kosten. Was kostet das?", "krank. Ich bin krank.", "kriegen. Was kriegst du?", "die Küche. Wir sind in der Küche.", "der Kuchen. Der Kuchen ist lecker.", "der Kugelschreiber. Hast du einen Kugelschreiber?", "der Kühlschrank. Die Milch ist im Kühlschrank.", "kulturell. Berlin ist kulturell interessant.", "sich kümmern. Ich kümmere mich darum.", "der Kunde. Der Kunde wartet.", "der Kurs. Der Kurs ist gut.", "kurz. Ich bin kurz weg.", "lachen. Wir lachen viel.", "der Laden. Der Laden ist zu.", "das Land. Aus welchem Land kommst du?", "lang. Der Tag war lang.", "lange. Wie lange noch?", "langsam. Langsamer, bitte.", "laufen. Ich laufe im Park.", "laut. Die Musik ist zu laut.", "leben. Wir leben hier.", "das Leben. Das Leben ist schön.", "die Lebensmittel. Die Lebensmittel sind teuer.", "ledig. Er ist ledig.", "legen. Leg es auf den Tisch.", "der Lehrer. Der Lehrer ist geduldig.", "leicht. Deutsch ist nicht leicht.", "leider. Leider nicht.", "leise. Sei bitte leise.", "lernen. Wir lernen Deutsch.", "lesen. Er liest die Zeitung.", "letzt. Letzte Woche war ich krank.", "die Leute. Die Leute sind nett.", "das Licht. Das Licht ist an.", "lieb. Das ist lieb von dir.", "lieben. Wir lieben euch.", "lieber. Ich trinke lieber Tee.", "Lieblings. Mein Lieblingsessen ist Pizza.", "das Lied. Das Lied kenne ich.", "liegen. Das Handy liegt hier.", "links. Gehen Sie links.", "der Lkw. Der Lkw ist langsam.", "das Lokal. Das Lokal ist voll.", "die Lösung. Ich habe eine Lösung.", "lustig. Das ist lustig.", "machen. Was machst du?", "das Mädchen. Das Mädchen singt.", "man. Wie sagt man das?", "der Mann. Mein Mann arbeitet.", "männlich. Geschlecht: männlich.", "die Maschine. Die Maschine läuft.", "das Meer. Wir fahren ans Meer.", "mehr. Möchtest du mehr?", "mein. mein Schatz", "meist. Die meisten schlafen.", "der Mensch. Du bist ein guter Mensch.", "mieten. Wir mieten ein Auto.", "die Miete. Die Miete ist hoch.", "die Milch. Kaffee mit Milch?", "mit. Kommst du mit?", "mitbringen. Soll ich etwas mitbringen?", "mitkommen. Kommst du mit?", "mitmachen. Machst du mit?", "mitnehmen. Nimm den Schirm mit.", "die Mitte. Er sitzt in der Mitte.", "die Möbel. Die Möbel sind neu.", "möchten. Ich möchte Tee.", "mögen. Ich mag dich.", "möglich. Alles ist möglich.", "der Moment. Einen Moment!", "morgen. Bis morgen!", "müde. Ich bin müde.", "der Mund. Mund auf!", "müssen. Ich muss gehen.", "die Mutter. Meine Mutter ruft an.", "nach. Ich fahre nach Berlin.", "nächst. Nächste Woche.", "der Name. Mein Name ist Luis.", "nehmen. Ich nehme den Bus.", "nein. Nein, danke.", "neu. Ist das neu?", "nicht. Das weiß ich nicht.", "nichts. Das macht nichts.", "nie. Ich rauche nie.", "noch. Noch nicht.", "normal. Das ist ganz normal.", "die Nummer. Wie ist deine Nummer?", "nur. Nur ein bisschen.", "oben. Ich bin oben.", "das Obst. Obst ist gesund.", "oder. Tee oder Kaffee?", "öffnen. Öffne das Fenster.", "geöffnet. Die Bank ist geöffnet.", "oft. Wir kochen oft.", "ohne. Ohne Zucker, bitte.", "das Öl. Etwas Öl in die Pfanne.", "die Oma. Oma backt Kuchen.", "der Opa. Opa schläft.", "die Ordnung. Alles in Ordnung.", "der Ort. Ein schöner Ort.", "das Papier. Ich brauche Papier.", "die Papiere. Hast du die Papiere?", "der Partner. Mein Partner heißt Tom.", "die Partnerin. Das ist meine Partnerin.", "die Party. Die Party ist heute.", "der Pass. Wo ist mein Pass?", "die Pause. Machen wir Pause.", "der Plan. Hast du einen Plan?", "der Platz. Ist dieser Platz frei?", "die Polizei. Ruf die Polizei.", "die Pommes frites. Einmal Pommes, bitte.", "die Post. Ist Post da?", "die Postleitzahl. Wie ist die Postleitzahl?", "das Praktikum. Sie macht ein Praktikum.", "die Praxis. Die Praxis ist zu.", "der Preis. Der Preis ist gut.", "das Problem. Wo ist das Problem?", "der Prospekt. Hier ist ein Prospekt.", "die Prüfung. Die Prüfung ist leicht.", "pünktlich. Sei bitte pünktlich.", "Rad fahren. Ich fahre gern Rad.", "rauchen. Hier nicht rauchen.", "der Raum. Der Raum ist groß.", "die Rechnung. Die Rechnung, bitte.", "rechts. Dann rechts.", "regnen. Es regnet.", "der Regen. Der Regen hört auf.", "der Reis. Reis mit Gemüse.", "reisen. Wir reisen gern.", "die Reise. Gute Reise!", "das Reisebüro. Frag im Reisebüro.", "der Reiseführer. Der Reiseführer hilft.", "reparieren. Kannst du das reparieren?", "die Reparatur. Die Reparatur ist teuer.", "das Restaurant. Das Restaurant ist gut.", "die Rezeption. Fragen Sie an der Rezeption.", "richtig. Das ist richtig.", "riechen. Das riecht gut!", "ruhig. Bleib ruhig.", "der Saft. Ein Glas Saft?", "sagen. Was hast du gesagt?", "der Salat. Ich mache Salat.", "das Salz. Da fehlt Salz.", "der Satz. Sag den ganzen Satz.", "die S-Bahn. Nimm die S-Bahn.", "der Schalter. Am Schalter drei.", "scheinen. Die Sonne scheint.", "schicken. Schick mir ein Foto.", "das Schild. Lies das Schild.", "der Schinken. Brot mit Schinken.", "schlafen. Schlaf gut!", "schlecht. Mir ist schlecht.", "schließen. Schließ bitte die Tür.", "geschlossen. Sonntags geschlossen.", "der Schluss. Jetzt ist Schluss.", "der Schlüssel. Wo ist der Schlüssel?", "schmecken. Schmeckt's?", "schnell. Komm schnell!", "schon. Bist du schon da?", "schön. Wie schön!", "der Schrank. Es ist im Schrank.", "schreiben. Schreib mir!", "der Schuh. Zieh die Schuhe aus.", "die Schule. Die Schule ist aus.", "der Schüler. Die Schüler lernen.", "schwer. Die Tasche ist schwer.", "die Schwester. Meine Schwester kommt.", "schwimmen. Ich kann schwimmen.", "das Schwimmbad. Wir gehen ins Schwimmbad.", "der See. Der See ist kalt.", "sehen. Siehst du das?", "die Sehenswürdigkeit. Köln hat viele Sehenswürdigkeiten.", "sehr. Sehr gut!", "sein. Ich will bei dir sein.", "weg sein. Der Bus ist weg.", "zu sein. Die Post ist zu.", "seit. Ich lerne seit Mai.", "selbstständig. Er ist selbstständig.", "sich. Er freut sich.", "sie. Sie ist da.", "Sie. Wie heißen Sie?", "sitzen. Ich sitze gern hier.", "so. So geht das.", "das Sofa. Ich liege auf dem Sofa.", "sofort. Komm sofort!", "der Sohn. Ihr Sohn ist groß.", "sollen. Was soll ich tun?", "die Sonne. Die Sonne scheint.", "spät. Es ist schon spät.", "später. Bis später!", "die Speisekarte. Die Speisekarte, bitte.", "spielen. Die Kinder spielen.", "der Sport. Sport ist gesund.", "die Sprache. Deutsch ist eine schöne Sprache.", "sprechen. Sprichst du Deutsch?", "die Stadt. Wir fahren in die Stadt.", "stehen. Das Auto steht vor dem Haus.", "die Stelle. Er sucht eine Stelle.", "stellen. Stell die Flasche hin.", "der Stock. Im zweiten Stock.", "die Straße. Die Straße ist nass.", "die Straßenbahn. Die Straßenbahn kommt.", "studieren. Sie studiert Medizin.", "das Studium. Das Studium ist lang.", "der Student. Er ist Student.", "die Stunde. Eine Stunde Deutsch am Tag.", "suchen. Ich suche mein Handy.", "tanzen. Tanzt du mit mir?", "die Tasche. Meine Tasche ist weg.", "das Taxi. Wir nehmen ein Taxi.", "der Tee. Der Tee ist heiß.", "der Teil. Das ist ein Teil davon.", "telefonieren. Ich telefoniere gerade.", "das Telefon. Das Telefon klingelt.", "der Termin. Ich habe einen Termin.", "der Test. Der Test war leicht.", "teuer. Das ist zu teuer.", "der Text. Lies den Text.", "das Thema. Neues Thema!", "das Ticket. Ich habe die Tickets.", "der Tisch. Deck den Tisch.", "die Tochter. Unsere Tochter lacht.", "die Toilette. Wo ist die Toilette?", "die Tomate. Die Tomaten sind reif.", "tot. Der alte Baum ist tot.", "sich treffen. Wir treffen uns um acht.", "die Treppe. Die Treppe ist steil.", "trinken. Was trinkst du?", "tschüss. Tschüss, bis morgen!", "tun. Was kann ich tun?", "über. Wir reden über dich.", "übernachten. Wir übernachten bei Oma.", "überweisen. Ich überweise das Geld.", "die Uhr. Es ist drei Uhr.", "um. Um sieben Uhr.", "umziehen. Wir ziehen um.", "und. Du und ich.", "unser. unser Haus", "unten. Ich warte unten.", "unter. Die Katze ist unter dem Bett.", "der Unterricht. Der Unterricht beginnt.", "unterschreiben. Bitte hier unterschreiben.", "die Unterschrift. Ihre Unterschrift fehlt.", "der Urlaub. Wir haben Urlaub.", "der Vater. Mein Vater lernt Deutsch.", "verboten. Parken verboten.", "verdienen. Du verdienst eine Pause.", "der Verein. Er ist im Verein.", "verheiratet. Wir sind verheiratet.", "verkaufen. Er verkauft sein Auto.", "der Verkäufer. Der Verkäufer ist nett.", "vermieten. Sie vermietet ein Zimmer.", "der Vermieter. Ruf den Vermieter an.", "verstehen. Ich verstehe nicht.", "der Verwandte. Meine Verwandten leben in Peru.", "viel. Viel Spaß!", "vielleicht. Vielleicht morgen.", "von. Ein Foto von dir.", "vor. Vor dem Essen.", "der Vorname. Wie ist dein Vorname?", "die Vorsicht. Vorsicht, heiß!", "sich vorstellen. Darf ich mich vorstellen?", "die Vorwahl. Wie ist die Vorwahl?", "wandern. Am Sonntag wandern wir.", "wann. Wann kommst du?", "warten. Warte auf mich!", "warum. Warum nicht?", "was. Was ist los?", "was für ein. Was für ein Tag!", "sich waschen. Wasch dir die Hände.", "das Wasser. Ein Wasser, bitte.", "weh tun. Wo tut es weh?", "weiblich. Geschlecht: weiblich.", "der Wein. Rot- oder Weißwein?", "weit. Ist es weit?", "weiter. Mach weiter!", "welch. Welchen Film?", "die Welt. Du bist meine Welt.", "wenig. Ich habe wenig Zeit.", "wer. Wer ist das?", "werden. Es wird kalt.", "das Wetter. Schönes Wetter heute.", "wichtig. Du bist mir wichtig.", "wie. Wie bitte?", "wiederholen. Bitte wiederholen Sie.", "das Wiederhören. Auf Wiederhören!", "das Wiedersehen. Auf Wiedersehen!", "wie viel. Wie viel kostet das?", "willkommen. Willkommen zu Hause!", "der Wind. Der Wind ist stark.", "wir. Wir sind da.", "wissen. Ich weiß es nicht.", "wo. Wo bist du?", "woher. Woher kommst du?", "wohin. Wohin gehst du?", "wohnen. Wo wohnst du?", "die Wohnung. Unsere Wohnung ist klein.", "wollen. Was willst du?", "das Wort. Ein neues Wort.", "wunderbar. Das ist wunderbar!", "zahlen. Zahlen, bitte.", "die Zeit. Hast du Zeit?", "zurzeit. Zurzeit arbeite ich viel.", "die Zeitung. Wo ist die Zeitung?", "die Zigarette. Keine Zigaretten, bitte.", "das Zimmer. Mein Zimmer ist warm.", "der Zoll. Am Zoll warten.", "zu. Das ist zu heiß.", "zufrieden. Ich bin zufrieden.", "der Zug. Der Zug ist pünktlich.", "zurück. Bin gleich zurück.", "zusammen. Wir kochen zusammen.", "zwischen. Zwischen acht und neun."].map((t,i)=>[t,i]));
+const player=new Audio();
+const pron=t=>PR[t]?'<i class="pr">'+PR[t]+'</i>':'';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const stars=new Set(store.get('stars',[]));
+let slow=store.get('slow',false),en=store.get('en',false),hide=false,mine=false,voices=[],current=null;
+const synth=window.speechSynthesis;
+if(synth){const load=()=>voices=synth.getVoices();load();synth.addEventListener?.('voiceschanged',load)}
+
+const warn=()=>$('aviso').style.display='block';
+function say(text,el){
+  current?.classList.remove('playing');current=el;el.classList.add('playing');
+  setTimeout(()=>el.classList.remove('playing'),1500);
+  synth?.cancel();player.pause();
+  if(!CLIPS.has(text)){phoneSay(text);return}
+  player.src='audio/'+CLIPS.get(text)+'.mp3';
+  player.playbackRate=slow?0.72:1;
+  player.play().catch(e=>{if(e.name!=='AbortError')phoneSay(text)});
+}
+function phoneSay(text){
+  const de=voices.filter(v=>v.lang.toLowerCase().startsWith('de'));
+  const voice=de.find(v=>v.lang.replace('_','-').toLowerCase()==='de-de')||de[0];
+  if(!synth||(!voice&&voices.length)){warn();return}
+  synth.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='de-DE';if(voice)u.voice=voice;u.rate=slow?0.6:0.95;
+  u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))warn()};
+  synth.speak(u);
+}
+const mk=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const norm=s=>s.toLowerCase().replace(/[^a-zäöüß ]/g,' ').split(/\s+/);
+
+SOUNDS.forEach(([name,how,words],i)=>{
+  const card=mk('article','card');
+  card.append(mk('h2','',name),mk('p','',how));
+  const row=mk('div','words');
+  words.forEach(([w,m])=>{
+    const plain=w.replace(/[\[\]]/g,'');
+    const b=mk('button','word',w.replace(/\[/g,'<mark>').replace(/\]/g,'</mark>')+pron(plain)+'<small>'+m+'</small>');
+    b.type='button';b.lang='de';b.onclick=()=>say(plain,b);row.append(b);
+  });
+  const d=mk('details','',"<summary>Prueba con el dictado</summary>");
+  const inp=mk('input');inp.id='p'+i;inp.lang='de';inp.placeholder='Dicta aquí una de las palabras';inp.setAttribute('aria-label','Prueba de '+name);
+  const out=mk('p','soft');out.setAttribute('aria-live','polite');
+  inp.oninput=()=>{
+    const said=norm(inp.value);
+    const hit=words.map(x=>x[0].replace(/[\[\]]/g,'')).filter(w=>said.includes(w.toLowerCase()));
+    out.className=hit.length?'ok':'soft';
+    out.textContent=hit.length?'✓ El teléfono entendió: '+hit.join(', '):inp.value?'Todavía no coincide. Escucha otra vez y repite.':'';
+  };
+  d.append(inp,out);card.append(row,d);$('sounds').append(card);
+});
+
+function renderPhrases(){
+  const box=$('phrases');box.textContent='';box.classList.toggle('hide',hide);
+  PHRASES.forEach(([title,list])=>{
+    const show=list.filter(p=>!mine||stars.has(p[0]));
+    if(!show.length)return;
+    box.append(mk('h3','',title));
+    show.forEach(([de,es,eng])=>{
+      const row=mk('div','phrase');
+      const b=mk('button','say','<b lang="de">'+de+'</b>'+pron(de)+'<span>'+(en?eng:es)+'</span>');
+      b.type='button';b.onclick=()=>{row.classList.add('shown');say(de,b)};
+      const s=mk('button','star',stars.has(de)?'★':'☆');
+      s.type='button';s.setAttribute('aria-pressed',stars.has(de));s.setAttribute('aria-label','La usamos: '+de);
+      s.onclick=()=>{stars.has(de)?stars.delete(de):stars.add(de);store.set('stars',[...stars]);
+        s.textContent=stars.has(de)?'★':'☆';s.setAttribute('aria-pressed',stars.has(de));if(mine)renderPhrases()};
+      row.append(b,s);box.append(row);
+    });
+  });
+  if(!box.children.length)box.append(mk('p','soft','Todavía no hay frases marcadas. Apaga «Solo ★» y toca ☆ en las que usan.'));
+}
+function row(de,say_,meaning,extra,cls,after){
+  const r=mk('div','phrase');
+  const b=mk('button','say '+cls,'<b lang="de">'+de+'</b>'+pron(de)+'<span>'+meaning+'</span>'+(extra?'<em lang="de">'+extra+'</em>'+pron(extra):''));
+  b.type='button';b.onclick=()=>{r.classList.add('shown');say(say_,b)};
+  const key=say_.split('. ')[0];
+  const s=mk('button','star',stars.has(key)?'★':'☆');
+  s.type='button';s.setAttribute('aria-pressed',stars.has(key));s.setAttribute('aria-label','Marcar: '+key);
+  s.onclick=()=>{stars.has(key)?stars.delete(key):stars.add(key);store.set('stars',[...stars]);
+    s.textContent=stars.has(key)?'★':'☆';s.setAttribute('aria-pressed',stars.has(key));after()};
+  r.append(b,s);return r;
+}
+let hide2=false,mine2=false,sample=null;
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function renderWords(){
+  const box=$('words');box.textContent='';box.classList.toggle('hide',hide2);
+  const q=fold($('q').value.trim());
+  const wordRow=([de,pl,es,eng,ex])=>row(de,de.replace(/-$/,'')+'. '+ex,(en?eng:es)+(pl?' · plural: die '+pl:''),ex,de.split(' ')[0],()=>{if(mine2)renderWords()});
+  const groupRow=([de,m])=>{const p=m.split(' / ');return row(de,de,p[en&&p[1]?1:0],'',de.split(' ')[0],()=>{if(mine2)renderWords()})};
+  const ok=(...f)=>fold(f.join(' ')).includes(q);
+  if(sample){sample.forEach(w=>box.append(wordRow(w)));return}
+  if(q||mine2){
+    const g=GROUPS.flatMap(x=>x[1]).filter(([d,m])=>(!mine2||stars.has(d))&&ok(d,m));
+    const w=WORDS.filter(w=>(!mine2||stars.has(w[0].replace(/-$/,'')))&&ok(w[0],w[1],w[2],w[3]));
+    g.forEach(x=>box.append(groupRow(x)));w.forEach(x=>box.append(wordRow(x)));
+    if(!box.children.length)box.append(mk('p','soft',q?'No está en la lista.':'Todavía no hay palabras marcadas.'));
+    return;
+  }
+  const fill=(title,items,make)=>{
+    const d=mk('details','',''),s=mk('summary','g',title+' ('+items.length+')');d.append(s);
+    d.ontoggle=()=>{if(d.open&&d.children.length===1)items.forEach(x=>d.append(make(x)))};
+    box.append(d);
+  };
+  box.append(mk('h3','','Por tema'));
+  GROUPS.forEach(([t,l])=>fill(t,l,groupRow));
+  box.append(mk('h3','','De la A a la Z'));
+  const letters={};
+  WORDS.forEach(w=>{const l=fold(w[0].replace(/^(der|die|das|sich|zum) (?=[^,])/,''))[0].toUpperCase();(letters[l]??=[]).push(w)});
+  Object.keys(letters).sort().forEach(l=>fill(l,letters[l],wordRow));
+}
+function view(){
+  const h=location.hash==='#frases'?'fra':location.hash==='#palabras'?'pal':'son';
+  ['son','fra','pal'].forEach(id=>{$(id).hidden=id!==h;$('tab-'+id).setAttribute('aria-pressed',id===h)});
+}
+const go=h=>{try{history.replaceState(null,'',h)}catch{location.hash=h}view()};
+$('tab-son').onclick=()=>go('#sonidos');
+$('tab-fra').onclick=()=>go('#frases');
+$('tab-pal').onclick=()=>go('#palabras');
+addEventListener('hashchange',view);
+const toggles=()=>{$('slow').setAttribute('aria-pressed',slow);$('lang').textContent=$('lang2').textContent='Significado: '+(en?'inglés':'español')};
+$('slow').onclick=()=>{slow=!slow;store.set('slow',slow);toggles()};
+$('lang').onclick=()=>{en=!en;store.set('en',en);toggles();renderPhrases();renderWords()};
+$('hide').onclick=e=>{hide=!hide;e.target.setAttribute('aria-pressed',hide);renderPhrases()};
+$('mine').onclick=e=>{mine=!mine;e.target.setAttribute('aria-pressed',mine);renderPhrases()};
+$('lang2').onclick=$('lang').onclick;
+$('q').oninput=()=>{sample=null;$('ten').setAttribute('aria-pressed',false);renderWords()};
+$('hide2').onclick=e=>{hide2=!hide2;e.target.setAttribute('aria-pressed',hide2);renderWords()};
+$('mine2').onclick=e=>{mine2=!mine2;sample=null;$('ten').setAttribute('aria-pressed',false);e.target.setAttribute('aria-pressed',mine2);renderWords()};
+$('ten').onclick=e=>{sample=sample?null:[...WORDS].sort(()=>Math.random()-.5).slice(0,10);e.target.setAttribute('aria-pressed',!!sample);renderWords()};
+const showPr=on=>{document.body.classList.toggle('nopr',!on);$('showpr').setAttribute('aria-pressed',on)};
+let prOn=store.get('pr',true);showPr(prOn);
+$('showpr').onclick=()=>{prOn=!prOn;store.set('pr',prOn);showPr(prOn)};
+toggles();renderPhrases();renderWords();view();
+</script>
+</body>
+</html>
